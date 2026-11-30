@@ -4,8 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { PhylogenyViewer } from './PhylogenyViewer.tsx';
 
 const ITEMS = [
-  { figure: { key: 'fruit_type', traitId: null, version: '7' }, heading: 'Fruit type' },
-  { figure: { key: 'seed_mass', traitId: null, version: '8' }, heading: 'Seed mass' },
+  {
+    figure: { key: 'shares_fruit_type_family', traitId: null, categoryKey: null, version: '7' },
+    heading: 'Fruit type',
+  },
+  {
+    figure: { key: 'shares_seed_mass_family', traitId: null, categoryKey: null, version: '8' },
+    heading: 'Seed mass',
+  },
 ];
 
 function open(index = 0, onIndexChange = vi.fn()) {
@@ -33,13 +39,19 @@ describe('RFC-79 R6 PhylogenyViewer', () => {
 
   it('opens on the display copy and swaps to the full PNG once it loads', () => {
     const { dialog, figure } = open();
-    expect(figure).toHaveAttribute('src', '/api/phylogenies/files/fruit_type?size=display&v=7');
+    expect(figure).toHaveAttribute(
+      'src',
+      '/api/phylogenies/files/shares_fruit_type_family?size=display&v=7',
+    );
     const preload = dialog.querySelector('img[data-preload]') as HTMLImageElement;
-    expect(preload).toHaveAttribute('src', '/api/phylogenies/files/fruit_type?size=full&v=7');
+    expect(preload).toHaveAttribute(
+      'src',
+      '/api/phylogenies/files/shares_fruit_type_family?size=full&v=7',
+    );
     fireEvent.load(preload);
     expect(within(dialog).getByRole('img', { name: /phylogeny/i })).toHaveAttribute(
       'src',
-      '/api/phylogenies/files/fruit_type?size=full&v=7',
+      '/api/phylogenies/files/shares_fruit_type_family?size=full&v=7',
     );
   });
 
@@ -48,7 +60,7 @@ describe('RFC-79 R6 PhylogenyViewer', () => {
     fireEvent.error(dialog.querySelector('img[data-preload]') as HTMLImageElement);
     expect(within(dialog).getByRole('img', { name: /phylogeny/i })).toHaveAttribute(
       'src',
-      '/api/phylogenies/files/fruit_type?size=display&v=7',
+      '/api/phylogenies/files/shares_fruit_type_family?size=display&v=7',
     );
   });
 

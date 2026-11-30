@@ -55,12 +55,20 @@ const DICTIONARY: Dictionary = [
   { key: 'fruit', label: 'Fruit', traits: [FRUIT_TYPE] },
 ];
 
-const fig = (t: { id: string; key: string } | null): PhylogenyFigure => ({
-  key: t?.key ?? 'coverage',
-  traitId: t?.id ?? null,
+const fig = (t: { id: string; key: string }): PhylogenyFigure => ({
+  key: `shares_${t.key}_family`,
+  traitId: t.id,
+  categoryKey: null,
   version: '1',
 });
-const FIGURES = [fig(null), fig(FRUIT_TYPE), fig(SEED_MASS), fig(SEED_WIDTH)];
+// Seed has its coverage figure; Fruit has trait figures only.
+const SEED_COVERAGE: PhylogenyFigure = {
+  key: 'coverage_seed_family',
+  traitId: null,
+  categoryKey: 'seed',
+  version: '1',
+};
+const FIGURES = [SEED_COVERAGE, fig(FRUIT_TYPE), fig(SEED_MASS), fig(SEED_WIDTH)];
 
 beforeEach(() => {
   platform.value = 'treerepro';
@@ -74,17 +82,27 @@ beforeEach(() => {
 const figureImg = () => screen.getByRole('img', { name: /phylogeny/i });
 
 describe('RFC-79 R6 PhylogeniesPage', () => {
-  it('defaults to All traits and shows the coverage figure', async () => {
+  it('defaults to the first category, on its Coverage figure', async () => {
     renderAt('/app/phylogenies');
-    const tab = await screen.findByRole('tab', { name: 'All traits' });
-    expect(tab).toHaveAttribute('aria-selected', 'true');
-    expect(figureImg()).toHaveAttribute('src', '/api/phylogenies/files/coverage?size=display&v=1');
+    expect(await screen.findByRole('tab', { name: 'Seed' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Coverage' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Seed coverage' })).toBeInTheDocument();
+    expect(figureImg()).toHaveAttribute(
+      'src',
+      '/api/phylogenies/files/coverage_seed_family?size=display&v=1',
+    );
   });
 
-  it('category tabs follow All traits, in dictionary order, only categories with figures', async () => {
+  it('one tab per category with a figure, in dictionary order; no All traits tab', async () => {
     renderAt('/app/phylogenies');
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['All traits', 'Seed', 'Fruit']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Seed', 'Fruit']);
   });
 
   it('?trait= selects its category and shows that figure, headed by the trait name', async () => {
@@ -100,33 +118,42 @@ describe('RFC-79 R6 PhylogeniesPage', () => {
     expect(screen.getByRole('heading', { name: 'seed width' })).toBeInTheDocument();
     expect(figureImg()).toHaveAttribute(
       'src',
-      '/api/phylogenies/files/seed_width?size=display&v=1',
+      '/api/phylogenies/files/shares_seed_width_family?size=display&v=1',
     );
   });
 
-  it('?category= alone selects its first trait with a figure', async () => {
-    renderAt('/app/phylogenies?category=seed');
-    expect(await screen.findByRole('button', { name: 'seed mass' })).toHaveAttribute(
+  it('?category= alone shows its Coverage, or its first trait when it has none', async () => {
+    renderAt('/app/phylogenies?category=fruit');
+    expect(await screen.findByRole('button', { name: 'fruit type' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    expect(screen.queryByRole('button', { name: 'Coverage' })).not.toBeInTheDocument();
   });
 
-  it('an unknown trait key falls back to All traits', async () => {
+  it('an unknown trait key falls back to the first tab', async () => {
     renderAt('/app/phylogenies?trait=leaf_area');
-    expect(await screen.findByRole('tab', { name: 'All traits' })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: 'Seed' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
   });
 
-  it('arrow keys move between the tabs', async () => {
+  it('arrow keys move between the tabs and between the buttons', async () => {
     renderAt('/app/phylogenies');
-    const all = await screen.findByRole('tab', { name: 'All traits' });
-    all.focus();
+    (await screen.findByRole('tab', { name: 'Seed' })).focus();
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() =>
-      expect(screen.getByRole('tab', { name: 'Seed' })).toHaveAttribute('aria-selected', 'true'),
+      expect(screen.getByRole('tab', { name: 'Fruit' })).toHaveAttribute('aria-selected', 'true'),
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Seed' }));
+    screen.getByRole('button', { name: 'Coverage' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'seed mass' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
     );
   });
 

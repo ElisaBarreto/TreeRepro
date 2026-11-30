@@ -23,9 +23,16 @@ const TAB_IDLE = 'border-transparent text-mist-500 hover:text-canopy-800';
 const TOGGLE_BUTTON =
   'rounded-full border border-canopy-700/25 px-3.5 py-1.5 text-meta font-semibold text-canopy-900 transition-colors hover:bg-mist-100 aria-pressed:border-transparent aria-pressed:bg-canopy-900 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pollen-500';
 
-const ALL = '';
-const tabId = (key: string) => `phylo-tab-${key || 'all'}`;
-const traitButtonId = (key: string) => `phylo-trait-${key}`;
+const tabId = (key: string) => `phylo-tab-${key}`;
+const itemButtonId = (key: string) => `phylo-item-${key}`;
+
+/** A button of a category tab: its coverage figure or one trait's. */
+interface Item {
+  key: string;
+  label: string;
+  figure: PhylogenyFigure;
+  trait?: Trait;
+}
 
 /** Left/Right (and Up/Down for buttons) move, wrapping; Home/End on tabs. */
 function moveIndex(key: string, index: number, count: number, vertical: boolean) {
@@ -37,11 +44,11 @@ function moveIndex(key: string, index: number, count: number, vertical: boolean)
 }
 
 /**
- * `/app/phylogenies`: an **All traits** tab with the coverage figure (the
- * default), then one tab per dictionary category with figures, its traits as
- * buttons and the selected trait's figure. `?trait=` alone selects its
- * category; an unknown key falls back to All traits. Clicking a figure opens
- * the zoomable viewer over the tab's figures.
+ * `/app/phylogenies`: one tab per dictionary category with figures, its
+ * buttons **Coverage** (the category's coverage figure, the default) and one
+ * per trait with a figure. `?trait=` alone selects its category; an unknown
+ * key falls back to the first tab. Clicking a figure opens the zoomable viewer
+ * over the tab's figures.
  * @rfc RFC-79 R6
  */
 export function PhylogeniesPage({
@@ -58,19 +65,25 @@ export function PhylogeniesPage({
   const figures = usePhylogenies();
   const [open, setOpen] = useState<number | null>(null);
   const byTrait = phylogenyByTrait(figures.data ?? []);
-  const coverage = figures.data?.find((f) => f.traitId === null);
-  const categories = (dictionary.data ?? [])
-    .map((c) => ({ ...c, traits: c.traits.filter((t) => byTrait.has(t.id)) }))
-    .filter((c) => c.traits.length > 0);
-  const category =
-    categories.find((c) => c.traits.some((t) => t.key === search.trait)) ??
-    (search.trait ? undefined : categories.find((c) => c.key === search.category));
+  const tabs = (dictionary.data ?? [])
+    .map((c) => {
+      const coverage = figures.data?.find((f) => f.categoryKey === c.key);
+      const items: Item[] = [
+        ...(coverage ? [{ key: '', label: 'Coverage', figure: coverage }] : []),
+        ...c.traits.flatMap((t) => {
+          const figure = byTrait.get(t.id);
+          return figure ? [{ key: t.key, label: humaniseKey(t.key), figure, trait: t }] : [];
+        }),
+      ];
+      return { key: c.key, label: c.label, items };
+    })
+    .filter((c) => c.items.length > 0);
+  const tab =
+    tabs.find((c) => c.items.some((i) => i.trait && i.key === search.trait)) ??
+    (search.trait ? undefined : tabs.find((c) => c.key === search.category)) ??
+    tabs[0];
   const selected =
-    category && (category.traits.find((t) => t.key === search.trait) ?? category.traits[0]);
-  const tabs = [...(coverage ? [{ key: ALL, label: 'All traits' }] : []), ...categories];
-  const current = category?.key ?? (coverage ? ALL : categories[0]?.key);
-  const shownCategory = categories.find((c) => c.key === current);
-  const trait = selected ?? shownCategory?.traits[0];
+    tab && (tab.items.find((i) => i.trait && i.key === search.trait) ?? tab.items[0]);
 
   const error = dictionary.error ?? figures.error;
   const isPending = dictionary.isPending || figures.isPending;
@@ -78,18 +91,16 @@ export function PhylogeniesPage({
   const empty = loaded && tabs.length === 0;
 
   // The viewer steps through the shown tab's figures only.
-  const items = shownCategory
-    ? shownCategory.traits.map((t) => ({
-        figure: byTrait.get(t.id) as PhylogenyFigure,
-        heading: humaniseKey(t.key),
-      }))
-    : coverage
-      ? [{ figure: coverage, heading: 'All traits' }]
-      : [];
+  const heading = (item: Item) => (item.trait ? item.label : `${tab?.label} coverage`);
+  const items = (tab?.items ?? []).map((i) => ({ figure: i.figure, heading: heading(i) }));
+
+  function select(categoryKey: string, item?: Item) {
+    onSearchChange({ category: categoryKey, trait: item?.trait ? item.key : undefined });
+  }
 
   function selectTab(key: string) {
     setOpen(null);
-    onSearchChange(key === ALL ? {} : { category: key, trait: undefined });
+    select(key);
   }
 
   function onTabKeyDown(event: KeyboardEvent, index: number) {
@@ -105,12 +116,12 @@ export function PhylogeniesPage({
     <>
       <PageHeader
         title="Phylogenies"
-        description="Trait values at the tips of the phylogeny. Start with the coverage of all traits, or choose a category, then a trait."
+        description="Data across the families of the phylogeny. Choose a category for its coverage, then a trait."
       />
       {error ? <Alert tone="error">{pageErrorMessage(error)}</Alert> : null}
       {isPending ? <p className="text-body text-mist-500">Loading…</p> : null}
       {empty ? <EmptyState title={notAvailableYet()} /> : null}
-      {loaded && tabs.length > 0 && current !== undefined ? (
+      {loaded && tab && selected ? (
         <>
           <div
             role="tablist"
@@ -119,14 +130,14 @@ export function PhylogeniesPage({
           >
             {tabs.map((t, index) => (
               <button
-                key={t.key || 'all'}
+                key={t.key}
                 type="button"
                 role="tab"
                 id={tabId(t.key)}
-                aria-selected={t.key === current}
+                aria-selected={t.key === tab.key}
                 aria-controls="phylo-panel"
-                tabIndex={t.key === current ? 0 : -1}
-                className={`${TAB} ${t.key === current ? TAB_SELECTED : TAB_IDLE}`}
+                tabIndex={t.key === tab.key ? 0 : -1}
+                className={`${TAB} ${t.key === tab.key ? TAB_SELECTED : TAB_IDLE}`}
                 onClick={() => selectTab(t.key)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
               >
@@ -137,43 +148,34 @@ export function PhylogeniesPage({
           <div
             role="tabpanel"
             id="phylo-panel"
-            aria-labelledby={tabId(current)}
+            aria-labelledby={tabId(tab.key)}
             className="flex flex-col gap-6"
           >
-            {shownCategory && trait ? (
-              <>
-                <TraitButtons
-                  categoryLabel={shownCategory.label}
-                  traits={shownCategory.traits}
-                  selected={trait}
-                  onSelect={(key) => onSearchChange({ category: shownCategory.key, trait: key })}
-                />
-                <Figure
-                  heading={humaniseKey(trait.key)}
-                  figure={byTrait.get(trait.id) as PhylogenyFigure}
-                  onOpen={() => setOpen(shownCategory.traits.indexOf(trait))}
-                  action={
-                    <ButtonLink to="/app/traits/$id" params={{ id: trait.id }} size="sm">
-                      Trait details
-                    </ButtonLink>
-                  }
-                />
-              </>
-            ) : coverage ? (
-              <Figure
-                heading="Data coverage across all traits"
-                figure={coverage}
-                onOpen={() => setOpen(0)}
-              />
-            ) : null}
+            <ItemButtons
+              categoryLabel={tab.label}
+              items={tab.items}
+              selected={selected}
+              onSelect={(item) => select(tab.key, item)}
+            />
+            <Figure
+              heading={heading(selected)}
+              figure={selected.figure}
+              onOpen={() => setOpen(tab.items.indexOf(selected))}
+              action={
+                selected.trait ? (
+                  <ButtonLink to="/app/traits/$id" params={{ id: selected.trait.id }} size="sm">
+                    Trait details
+                  </ButtonLink>
+                ) : undefined
+              }
+            />
           </div>
           <PhylogenyViewer
             items={items}
             index={open}
             onIndexChange={(i) => {
               setOpen(i);
-              const t = shownCategory?.traits[i];
-              if (t) onSearchChange({ category: shownCategory.key, trait: t.key });
+              select(tab.key, tab.items[i]);
             }}
             onClose={() => setOpen(null)}
           />
@@ -183,41 +185,41 @@ export function PhylogeniesPage({
   );
 }
 
-function TraitButtons({
+function ItemButtons({
   categoryLabel,
-  traits,
+  items,
   selected,
   onSelect,
 }: {
   categoryLabel: string;
-  traits: Trait[];
-  selected: Trait;
-  onSelect: (key: string) => void;
+  items: Item[];
+  selected: Item;
+  onSelect: (item: Item) => void;
 }) {
   function onKeyDown(event: KeyboardEvent, index: number) {
-    const next = moveIndex(event.key, index, traits.length, true);
-    const target = next === undefined ? undefined : traits[next];
+    const next = moveIndex(event.key, index, items.length, true);
+    const target = next === undefined ? undefined : items[next];
     if (!target) return;
     event.preventDefault();
-    onSelect(target.key);
-    document.getElementById(traitButtonId(target.key))?.focus();
+    onSelect(target);
+    document.getElementById(itemButtonId(target.key || 'coverage'))?.focus();
   }
   return (
     <fieldset
-      aria-label={`Traits in ${categoryLabel}`}
+      aria-label={`Figures in ${categoryLabel}`}
       className="flex min-w-0 flex-wrap gap-2 border-0 p-0"
     >
-      {traits.map((t, index) => (
+      {items.map((item, index) => (
         <button
-          key={t.id}
+          key={item.figure.key}
           type="button"
-          id={traitButtonId(t.key)}
-          aria-pressed={t.id === selected.id}
+          id={itemButtonId(item.key || 'coverage')}
+          aria-pressed={item === selected}
           className={TOGGLE_BUTTON}
-          onClick={() => onSelect(t.key)}
+          onClick={() => onSelect(item)}
           onKeyDown={(event) => onKeyDown(event, index)}
         >
-          {humaniseKey(t.key)}
+          {item.label}
         </button>
       ))}
     </fieldset>

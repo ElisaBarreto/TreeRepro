@@ -2,13 +2,15 @@ import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PhylogenyFigure, Platform } from '@treerepro/contracts';
-import { and, inArray } from 'drizzle-orm';
+import { and, asc, inArray } from 'drizzle-orm';
 import { traitVisible, type Visibility } from '../access/visibility.ts';
 import type { DbExecutor } from '../db/client.ts';
-import { traits } from '../db/schema/dictionary.ts';
+import { traitCategories, traits } from '../db/schema/dictionary.ts';
 
-/** The coverage figure's key, never a trait's (RFC-79 R5). @rfc RFC-79 R1 */
-export const COVERAGE = 'coverage';
+/** A trait's figure: `shares_<trait key>_family`. @rfc RFC-79 R1 */
+export const TRAIT_FIGURE = /^shares_([A-Za-z0-9_]+)_family$/;
+/** A category's coverage figure: `coverage_<category key>_family`. @rfc RFC-79 R1 */
+export const CATEGORY_FIGURE = /^coverage_([A-Za-z0-9_]+)_family$/;
 
 /**
  * `apps/api/phylogenies/`, next to `src/` in development and to `dist/` in
@@ -19,7 +21,7 @@ export function defaultPhylogeniesDir(): string {
   return fileURLToPath(new URL('../../phylogenies', import.meta.url));
 }
 
-/** The PNG (`full`) or display copy of one figure. @rfc RFC-79 R1 */
+/** The PNG (`full`) or display copy of the figure named `key`. @rfc RFC-79 R1 */
 export function figurePath(
   dir: string,
   platform: Platform,
@@ -27,21 +29,29 @@ export function figurePath(
   size: 'display' | 'full',
 ): string {
   return size === 'full'
-    ? join(dir, platform, `trait_${key}.png`)
-    : join(dir, platform, 'display', `trait_${key}.jpg`);
+    ? join(dir, platform, `${key}.png`)
+    : join(dir, platform, 'display', `${key}.jpg`);
 }
 
-/** The keys of `trait_<key>.<ext>` files in `dir`; none when it is missing. */
-async function keysIn(dir: string, ext: string): Promise<Set<string>> {
-  const names = await readdir(dir).catch(() => [] as string[]);
-  const pattern = new RegExp(`^trait_([A-Za-z0-9_]+)\\.${ext}$`);
-  return new Set(names.flatMap((n) => pattern.exec(n)?.[1] ?? []));
+/** The names, without extension, of the `.<ext>` files in `dir`; none when it is missing. @rfc RFC-79 R1 */
+export async function namesIn(dir: string, ext: string): Promise<string[] | null> {
+  const files = await readdir(dir).catch(() => null);
+  return (
+    files?.flatMap((n) => (n.endsWith(`.${ext}`) ? [n.slice(0, -(ext.length + 1))] : [])) ?? null
+  );
 }
+
+const keysOf = (names: string[], form: RegExp) =>
+  names.flatMap((n) => {
+    const key = form.exec(n)?.[1];
+    return key ? [key] : [];
+  });
 
 /**
- * The figures of the viewer's platform: coverage first, then every trait the
- * viewer may see (inactive ones only with `dataset.read_inactive`; no plot
- * filter), by key, each only with its display copy present.
+ * The figures of the viewer's platform: existing categories' coverage first,
+ * in dictionary order, then every trait the viewer may see (inactive ones only
+ * with `dataset.read_inactive`; no plot filter), by key, each only with its
+ * display copy present.
  * @rfc RFC-79 R1, R2, R4
  */
 export async function listFigures(
@@ -50,19 +60,34 @@ export async function listFigures(
   dir: string,
 ): Promise<PhylogenyFigure[]> {
   const base = join(dir, visibility.platform);
-  const display = await keysIn(join(base, 'display'), 'jpg');
-  const keys = [...(await keysIn(base, 'png'))].filter((k) => display.has(k));
-  if (keys.length === 0) return [];
-  const rows = await db
-    .select({ id: traits.id, key: traits.key })
-    .from(traits)
-    .where(and(inArray(traits.key, keys), traitVisible(visibility)));
+  const display = new Set(await namesIn(join(base, 'display'), 'jpg'));
+  const names = ((await namesIn(base, 'png')) ?? []).filter((n) => display.has(n));
+  const categoryKeys = keysOf(names, CATEGORY_FIGURE);
+  const traitKeys = keysOf(names, TRAIT_FIGURE);
+  const [categories, traitRows] = await Promise.all([
+    categoryKeys.length === 0
+      ? []
+      : db
+          .select({ key: traitCategories.key })
+          .from(traitCategories)
+          .where(inArray(traitCategories.key, categoryKeys))
+          .orderBy(asc(traitCategories.sortOrder), asc(traitCategories.key)),
+    traitKeys.length === 0
+      ? []
+      : db
+          .select({ id: traits.id, key: traits.key })
+          .from(traits)
+          .where(and(inArray(traits.key, traitKeys), traitVisible(visibility))),
+  ]);
   const found = [
-    ...(keys.includes(COVERAGE) ? [{ key: COVERAGE, traitId: null }] : []),
-    ...rows
-      .filter((r) => r.key !== COVERAGE)
+    ...categories.map((c) => ({
+      key: `coverage_${c.key}_family`,
+      traitId: null,
+      categoryKey: c.key,
+    })),
+    ...traitRows
       .sort((a, b) => a.key.localeCompare(b.key))
-      .map((r) => ({ key: r.key, traitId: r.id })),
+      .map((r) => ({ key: `shares_${r.key}_family`, traitId: r.id, categoryKey: null })),
   ];
   return Promise.all(
     found.map(async (f) => ({

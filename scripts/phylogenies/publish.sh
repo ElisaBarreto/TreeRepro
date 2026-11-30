@@ -3,7 +3,10 @@
 #
 #   TREEREPRO_HOST=root@<server> scripts/phylogenies/publish.sh <source dir> <treerepro|plantrepro>
 #
-# Runs on macOS (display copies are made with `sips`). Copies the figures to
+# <source dir> is the owner's phylogeny_figures/<TreeRepro|PlantRepro>/shares/:
+# only its family-level figures (shares_<trait>_family.png,
+# coverage_<category>_family.png) are published. Runs on macOS (display copies
+# are made with `sips`). Copies the figures to
 # /srv/phylogenies-staging/<platform>/ on the server, checks them there against
 # the production trait dictionary (check:phylogenies), and only if the check
 # passes replaces /srv/phylogenies/<platform>/ with them. Uses the caller's SSH
@@ -26,13 +29,14 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/display"
 count=0
-for f in "$SRC"/trait_*.png; do
-  [ -e "$f" ] || { echo "no trait_*.png in $SRC" >&2; exit 1; }
+for f in "$SRC"/shares_*_family.png "$SRC"/coverage_*_family.png; do
+  [ -e "$f" ] || continue
   name=$(basename "$f" .png)
   cp "$f" "$WORK/$name.png"
   sips -s format jpeg -s formatOptions 80 -Z 1600 "$f" --out "$WORK/display/$name.jpg" >/dev/null
   count=$((count + 1))
 done
+[ "$count" -gt 0 ] || { echo "no shares_*_family.png or coverage_*_family.png in $SRC" >&2; exit 1; }
 # Files from a OneDrive folder arrive as 700; the API container must read them.
 chmod -R u=rwX,go=rX "$WORK"
 echo "== $count figures prepared"
