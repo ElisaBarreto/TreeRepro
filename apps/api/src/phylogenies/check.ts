@@ -1,10 +1,7 @@
-import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { DbExecutor } from '../db/client.ts';
-import { traits } from '../db/schema/dictionary.ts';
-import { COVERAGE } from './figures.ts';
-
-const VALID_KEY = /^[A-Za-z0-9_]+$/;
+import { traitCategories, traits } from '../db/schema/dictionary.ts';
+import { CATEGORY_FIGURE, namesIn, TRAIT_FIGURE } from './figures.ts';
 
 /** @rfc RFC-79 R5 */
 export interface FiguresReport {
@@ -13,45 +10,44 @@ export interface FiguresReport {
   unknown: string[];
   missingDisplay: string[];
   withoutFigure: string[];
-  coverageClash: boolean;
 }
-
-// Every `trait_*.<ext>` file's key, valid or not: publish.sh copies them all,
-// so a key the list would never match (`seed-mass`, or a typo) must surface
-// as unknown here rather than pass silently.
-const keysOf = (names: string[], ext: string) =>
-  names.flatMap((n) =>
-    n.startsWith('trait_') && n.endsWith(`.${ext}`) ? [n.slice(6, -(ext.length + 1))] : [],
-  );
 
 /**
  * Checks one platform's figures directory against the trait dictionary before
- * it is published: unknown names, PNGs without a display copy and a trait
- * keyed `coverage` fail it; active traits without a figure are only reported.
+ * it is published: names of neither form or with an unknown key, and PNGs
+ * without a display copy, fail it; active traits without a figure are only
+ * reported.
  * @rfc RFC-79 R5
  */
 export async function checkFigures(db: DbExecutor, dir: string): Promise<FiguresReport> {
-  const names = await readdir(dir).catch(() => null);
-  const display = new Set(
-    keysOf((await readdir(join(dir, 'display')).catch(() => [])) ?? [], 'jpg'),
-  );
-  const pngs = keysOf(names ?? [], 'png');
-  const rows = await db.select({ key: traits.key, active: traits.active }).from(traits);
-  const known = new Set(rows.map((r) => r.key));
+  const pngs = await namesIn(dir, 'png');
+  const display = new Set(await namesIn(join(dir, 'display'), 'jpg'));
+  const [rows, categories] = await Promise.all([
+    db.select({ key: traits.key, active: traits.active }).from(traits),
+    db.select({ key: traitCategories.key }).from(traitCategories),
+  ]);
+  const knownTraits = new Set(rows.map((r) => r.key));
+  const knownCategories = new Set(categories.map((c) => c.key));
+  const traitOf = (n: string) => TRAIT_FIGURE.exec(n)?.[1];
+  const known = (n: string) => {
+    const trait = traitOf(n);
+    const category = CATEGORY_FIGURE.exec(n)?.[1];
+    return (
+      (trait !== undefined && knownTraits.has(trait)) ||
+      (category !== undefined && knownCategories.has(category))
+    );
+  };
+  const figured = new Set((pngs ?? []).map(traitOf));
   const report = {
-    missingDir: names === null,
-    unknown: pngs.filter((k) => k !== COVERAGE && !(VALID_KEY.test(k) && known.has(k))).sort(),
-    missingDisplay: pngs.filter((k) => !display.has(k)).sort(),
+    missingDir: pngs === null,
+    unknown: (pngs ?? []).filter((n) => !known(n)).sort(),
+    missingDisplay: (pngs ?? []).filter((n) => !display.has(n)).sort(),
     withoutFigure: rows
-      .filter((r) => r.active && !pngs.includes(r.key))
+      .filter((r) => r.active && !figured.has(r.key))
       .map((r) => r.key)
       .sort(),
-    coverageClash: known.has(COVERAGE),
   };
   const ok =
-    !report.missingDir &&
-    report.unknown.length === 0 &&
-    report.missingDisplay.length === 0 &&
-    !report.coverageClash;
+    !report.missingDir && report.unknown.length === 0 && report.missingDisplay.length === 0;
   return { ok, ...report };
 }

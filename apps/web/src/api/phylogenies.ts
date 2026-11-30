@@ -6,7 +6,7 @@ import {
 } from '@treerepro/contracts';
 import { apiFetch } from './client.ts';
 
-/** `GET /api/phylogenies`: coverage first, then by trait key. @rfc RFC-79 R2 */
+/** `GET /api/phylogenies`: category coverage first, then by trait key. @rfc RFC-79 R2 */
 export async function fetchPhylogenies(): Promise<PhylogenyFigure[]> {
   return (await apiFetch('/phylogenies', dataEnvelopeSchema(phylogeniesResponseSchema))).data;
 }
@@ -30,7 +30,7 @@ export function figureUrl(figure: PhylogenyFigure, size: 'display' | 'full'): st
   return `/api/phylogenies/files/${figure.key}?${params}`;
 }
 
-/** Trait figures by trait id; coverage has none. @rfc RFC-79 R6, R7 */
+/** Trait figures by trait id; coverage figures have none. @rfc RFC-79 R6, R7 */
 export function phylogenyByTrait(
   figures: readonly PhylogenyFigure[],
 ): Map<string, PhylogenyFigure> {

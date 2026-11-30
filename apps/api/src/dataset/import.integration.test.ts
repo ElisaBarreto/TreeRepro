@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { parquetWriteBuffer } from 'hyparquet-writer';
 import { describe, expect, it } from 'vitest';
-import { createImportBatch, createSpecies } from '../../test/helpers/dataset.ts';
+import { createImportBatch, createSpecies, createTrait } from '../../test/helpers/dataset.ts';
 import { useTestDb } from '../../test/helpers/db.ts';
 import { traitLevels, traits } from '../db/schema/dictionary.ts';
 import { importBatches, importRejects } from '../db/schema/imports.ts';
@@ -118,11 +118,14 @@ describe('RFC-64 importRecords', () => {
 
     // R6 harmonisation
     const [flowerColor] = await t.db.select().from(traits).where(eq(traits.key, 'flower_color'));
-    const [darkBlue] = await t.db
+    const [blackPurple] = await t.db
       .select()
       .from(traitLevels)
       .where(
-        and(eq(traitLevels.traitId, flowerColor?.id as string), eq(traitLevels.key, 'dark_blue')),
+        and(
+          eq(traitLevels.traitId, flowerColor?.id as string),
+          eq(traitLevels.key, 'black_dark_purple'),
+        ),
       );
     expect(await recordAt(batch.id, 1)).toMatchObject({
       recordCode: 'EB_1',
@@ -185,8 +188,8 @@ describe('RFC-64 importRecords', () => {
     expect(primary?.citationKey.startsWith('Kühn, I., W. Durka')).toBe(true);
     expect(await recordAt(batch.id, 22)).toMatchObject({ valueText: 'blue', recordCode: 'EB_22' });
     expect(await recordAt(batch.id, 23)).toMatchObject({
-      levelId: darkBlue?.id,
-      valueText: 'DARK_BLUE',
+      levelId: blackPurple?.id,
+      valueText: 'BLACK_DARK_PURPLE',
       harmonisation: 'harmonised',
     });
     expect(await recordAt(batch.id, 24)).toMatchObject({ numericValue: 100 });
@@ -331,9 +334,10 @@ describe('RFC-64 importRecords', () => {
   });
 
   it('R6 collapses internal whitespace so a multi-word level still matches', async () => {
-    // `sexual_system` has the level `hermaphrodite or monoecious`. Trimming alone leaves the
-    // doubled space, and the match is an equality on the key, so the value
-    // would land as unknown_level.
+    // A level of several words. Trimming alone leaves the doubled space, and
+    // the match is an equality on the key, so the value would land as
+    // unknown_level.
+    const multi = await createTrait(t.db, { levels: ['hermaphrodite or monoecious'] });
     const dir = await mkdtemp(join(tmpdir(), 'import-ws-'));
     const file = join(dir, 'whitespace.csv');
     const row = IMPORT_COLUMNS.map((c) =>
@@ -344,7 +348,7 @@ describe('RFC-64 importRecords', () => {
           : c === 'wcvp_species'
             ? 'Fixturia spatia'
             : c === 'final_standard_trait'
-              ? 'sexual_system'
+              ? multi.key
               : c === 'trait_value_type'
                 ? 'categorical'
                 : c === 'harmonised_value'
@@ -726,7 +730,7 @@ describe('RFC-64 importRecords', () => {
         // ignores the statistic columns
         base({
           ...categorical,
-          harmonised_value: 'black;brown',
+          harmonised_value: 'black_dark_purple;brown',
           min: '3',
           mean: 'abc',
           unit_harmonisation_status: 'not_applicable',
@@ -903,7 +907,7 @@ describe('RFC-64 importRecords', () => {
         // every split part keeps the row's flag
         base({
           ...categorical,
-          harmonised_value: 'black;brown',
+          harmonised_value: 'black_dark_purple;brown',
           outlier_flag: 'unit_factor;trait_extreme',
         }),
         base({ harmonised_value: '3' }),
@@ -1071,7 +1075,7 @@ describe('RFC-64 importRecords', () => {
       const categorical = { final_standard_trait: 'flower_color', trait_value_type: 'categorical' };
       const batch = await importRecords(t.db, {
         filePath: await writeRecords('import-stat-scope-', [
-          row({ ...categorical, harmonised_value: 'black', sd: 'abc' }),
+          row({ ...categorical, harmonised_value: 'black_dark_purple', sd: 'abc' }),
           row({ ...categorical, harmonised_value: 'brown', min: '20', max: '4' }),
           row({ ...categorical, harmonised_value: 'blue', mean: 'abc', median: '-1,2' }),
           row({ harmonised_value: '', sample_size: '30' }),

@@ -46,7 +46,7 @@ describe('RFC-62 R2 seedDictionary', () => {
       .from(traitLevels)
       .where(eq(traitLevels.traitId, flowerColor?.id as string))
       .orderBy(asc(traitLevels.sortOrder));
-    expect(levels[0]).toEqual({ key: 'black', sortOrder: 1 });
+    expect(levels[0]).toEqual({ key: 'black_dark_purple', sortOrder: 1 });
     expect(levels.map((l) => l.key)).toContain('corolla_absent');
     const [quantitative] = await t.db.select().from(traits).where(eq(traits.key, 'seed_mass'));
     const none = await t.db
@@ -76,7 +76,7 @@ describe('RFC-62 R2 seedDictionary', () => {
       file,
       [
         realDictionary,
-        'flower_color,flower_color,categorical,,CHANGED DESCRIPTION,black;blue;test_level_zz',
+        'flower_color,flower_color,categorical,,CHANGED DESCRIPTION,black_dark_purple;blue;test_level_zz',
         'zz_test_trait,zz_test_category,quantitative,kg,A test trait,',
       ].join('\n'),
     );

@@ -14,8 +14,14 @@ export function figuresDir(files: string[], mtime = 1_700_000_000_000): string {
   return dir;
 }
 
-/** The PNG and display copy of `key` on `platform`. */
-export const figure = (key: string, platform = 'treerepro') => [
-  `${platform}/trait_${key}.png`,
-  `${platform}/display/trait_${key}.jpg`,
+/** The PNG and display copy of the figure named `name` on `platform`. */
+export const figure = (name: string, platform = 'treerepro') => [
+  `${platform}/${name}.png`,
+  `${platform}/display/${name}.jpg`,
 ];
+
+/** A trait's figure name (RFC-79 R1). */
+export const shares = (traitKey: string) => `shares_${traitKey}_family`;
+
+/** A category's coverage figure name (RFC-79 R1). */
+export const coverage = (categoryKey: string) => `coverage_${categoryKey}_family`;

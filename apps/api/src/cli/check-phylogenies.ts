@@ -30,7 +30,6 @@ try {
   const line = (label: string, items: string[]) =>
     process.stdout.write(`${label} (${items.length}): ${items.join(', ') || '—'}\n`);
   if (r.missingDir) process.stdout.write(`No such directory: ${dir}\n`);
-  if (r.coverageClash) process.stdout.write('A trait is keyed "coverage": rename it first\n');
   line('Unknown names', r.unknown);
   line('PNGs without a display copy', r.missingDisplay);
   line('Active traits without a figure (report only)', r.withoutFigure);

@@ -1,6 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { MapEntry, MeResponse, TraitDetail, TraitSpeciesItem } from '@treerepro/contracts';
+import type {
+  MapEntry,
+  MeResponse,
+  PhylogenyFigure,
+  TraitDetail,
+  TraitSpeciesItem,
+} from '@treerepro/contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/client.ts';
 import { MAP_FRAME } from '../../components/maps/MapFigure.tsx';
@@ -59,7 +65,7 @@ vi.mock('../../api/phylogenies.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../api/phylogenies.ts')>()),
   ...phylo,
 }));
-const phyloResult = (data: { key: string; traitId: string | null; version: string }[]) => ({
+const phyloResult = (data: PhylogenyFigure[]) => ({
   data,
   isPending: false,
   isSuccess: true,
@@ -610,8 +616,18 @@ describe('RFC-79 R7 TraitPage phylogeny', () => {
     regions: 3,
     computedAt: '2026-10-23T03:00:00.000Z',
   };
-  const OWN = { key: SEXUAL_SYSTEM_DETAIL.key, traitId: SEXUAL_SYSTEM_DETAIL.id, version: '5' };
-  const OTHER = { key: 'seed_mass', traitId: '018f6a5e-7c3d-7a2b-9c1e-4f5a6b7c8fff', version: '5' };
+  const OWN = {
+    key: `shares_${SEXUAL_SYSTEM_DETAIL.key}_family`,
+    traitId: SEXUAL_SYSTEM_DETAIL.id,
+    categoryKey: null,
+    version: '5',
+  };
+  const OTHER = {
+    key: 'shares_seed_mass_family',
+    traitId: '018f6a5e-7c3d-7a2b-9c1e-4f5a6b7c8fff',
+    categoryKey: null,
+    version: '5',
+  };
 
   it('with maps and a figure: "Maps and phylogeny", both side by side, and a link to Phylogenies', async () => {
     maps.useMaps.mockReturnValue(mapsResult([COMPLETENESS]));
@@ -627,7 +643,7 @@ describe('RFC-79 R7 TraitPage phylogeny', () => {
     );
     expect(within(section).getByRole('link', { name: 'See on Phylogenies →' })).toHaveAttribute(
       'href',
-      `/app/phylogenies?trait=${OWN.key}`,
+      `/app/phylogenies?trait=${SEXUAL_SYSTEM_DETAIL.key}`,
     );
   });
 
@@ -674,7 +690,9 @@ describe('RFC-79 R7 TraitPage phylogeny', () => {
     phylo.usePhylogenies.mockReturnValue(phyloResult([OWN]));
     await openPage();
     await userEvent.click(screen.getByRole('button', { name: /open .*full size/i }));
-    expect(screen.getByRole('dialog', { name: humaniseKey(OWN.key) })).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: humaniseKey(SEXUAL_SYSTEM_DETAIL.key) }),
+    ).toBeInTheDocument();
   });
 });
 

@@ -275,8 +275,8 @@ describe('RFC-64 R15 replace-imported (spec R-20)', () => {
     fx.mapping = (
       await createRecord(t.db, {
         ...manual,
-        valueText: 'light_blue',
-        levelId: await level('light_blue'),
+        valueText: 'purple',
+        levelId: await level('purple'),
         rawValue: 'bluish',
         primaryReferenceId: fx.relA,
         createdBy: fx.alice,

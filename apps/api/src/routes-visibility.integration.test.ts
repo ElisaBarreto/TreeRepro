@@ -9,7 +9,7 @@ import {
   createTrait,
   createVisibilityFixture,
 } from '../test/helpers/dataset.ts';
-import { figure, figuresDir } from '../test/helpers/phylogenies.ts';
+import { figure, figuresDir, shares } from '../test/helpers/phylogenies.ts';
 import { adminRoleId } from '../test/helpers/roles.ts';
 import { loginAs } from '../test/helpers/session.ts';
 import { createUser } from '../test/helpers/users.ts';
@@ -78,8 +78,11 @@ describe('RFC-33 R10 every route behind a dataset-reading permission resolves th
       await next();
       resolved = c.get('visibility');
     });
-    // RFC-79 R3: a figure exists only on disk, so give the app a coverage figure.
-    observed.route('/', t.build({ phylogeniesDir: figuresDir(figure('coverage')) }).app);
+    // RFC-79 R3: a figure exists only on disk, so give the app a trait figure.
+    observed.route(
+      '/',
+      t.build({ phylogeniesDir: figuresDir(figure(shares(fx.activeTrait.key))) }).app,
+    );
 
     // `:id` means a different row per prefix; longest prefix wins.
     const ids: [string, string][] = [
@@ -96,7 +99,7 @@ describe('RFC-33 R10 every route behind a dataset-reading permission resolves th
       return path
         .replace(':traitId', fx.activeTrait.id)
         .replace(':levelId', sweptLevel?.id ?? '')
-        .replace(':key', 'coverage')
+        .replace(':key', shares(fx.activeTrait.key))
         .replace(':id', id ?? '0'.repeat(32));
     };
     // RFC-76 R6: a map exists only in the region snapshot, so give the active
