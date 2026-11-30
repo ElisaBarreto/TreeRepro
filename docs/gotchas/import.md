@@ -228,6 +228,15 @@ After this test phase, reimports use `--replace-imported` (plan 13k) instead of 
 
 Nothing else needs reloading: species, taxa, references, plots, plot species, user plots, synonyms and proposals were never touched, and the file adds whatever is missing.
 
+## Disk: an import holds everything until COMMIT (issue #462)
+
+**Symptom:** A full reload fails with `could not extend file "base/…": No space left on device` and rolls back. On 2026-11-30 the 7 M-row release used up 16 GB and then 29 GB free.
+**Cause:** The import is one transaction, so PostgreSQL keeps every row version it writes until COMMIT. Three costs add up. First, the old records: `--replace` truncates them, but their files stay until COMMIT so a failure can roll back (6 GB for 6.4 M records). Second, the staging table: it was filled by two full-table `UPDATE`s, each leaving a dead copy of every row, so it held about five times the raw file (16 GB). Third, the new records with their indexes and WAL. The 2026-11-12 load fitted because it replaced only 1.9 M trees.
+**Fix:**
+- The staging columns are now computed in one `CREATE TEMP TABLE … AS SELECT` from `import_raw`. `import_raw` is then truncated in place, which frees its files at once because the table was created in the same transaction. Do not add a full-table `UPDATE` of `import_staging`; an `UPDATE` that touches only a few rows is fine.
+- Watch `df -h /` once a minute during a reload. Local backups (`treerepro_backups` volume, kept 30 days) take about 0.45 GB a day; each dump is also in R2.
+- Pre-wiping the old data before the import is acceptable only when the owner says it needs no rollback (2026-11-30, test data).
+
 ## A release that renumbers its IDs (release v1 update 2, issue #462)
 
 **Symptom:** The owner's release restarts `ID` and `evidence_id` at `EB_1` (update 2 of 2026-11-26, "final numbering"; from then on IDs stay stable). `--replace-imported` would run, and would be wrong: it re-links platform work by `record_code` (RFC-64 R15), so a validation of the old `EB_5` would land on whatever the new `EB_5` is.
