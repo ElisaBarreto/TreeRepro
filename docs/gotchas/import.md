@@ -228,6 +228,12 @@ After this test phase, reimports use `--replace-imported` (plan 13k) instead of 
 
 Nothing else needs reloading: species, taxa, references, plots, plot species, user plots, synonyms and proposals were never touched, and the file adds whatever is missing.
 
+## A release that renumbers its IDs (release v1 update 2, issue #462)
+
+**Symptom:** The owner's release restarts `ID` and `evidence_id` at `EB_1` (update 2 of 2026-11-26, "final numbering"; from then on IDs stay stable). `--replace-imported` would run, and would be wrong: it re-links platform work by `record_code` (RFC-64 R15), so a validation of the old `EB_5` would land on whatever the new `EB_5` is.
+**Cause:** A code means a row only within one numbering. Re-linking across a renumbering needs the rows' identifying columns, not the code (#224, not built).
+**Fix:** Reload with the total replace, "Replacing the imported data with the ID-carrying file" above, steps 1–8, with `--replace --discard-platform --sync-dictionary` (the owner's decision of 2026-11-30 to discard the platform data; step 1's backup is its only copy). Since this release PlantRepro holds every species, so the import runs **without `--trees-only`**: a species whose `is_tree_species` is false is created `not_tree`/`reviewed` and shows on PlantRepro only (RFC-64 R5); `Rows left out (not trees)` then reads 0, and `verify:summaries` runs without `--trees-only` as well. Publish the phylogenies after the reload (`docs/gotchas/infra.md`), since their names are checked against the new dictionary.
+
 ## The release v1 observation table (issue #288)
 
 **Symptom:** An older export — `sample_data.csv` in any of its layouts (36 columns of 2026-10-19, 35 of 2026-10-05, 30 of 2026-09-29, 28, 17 or 16 columns) — is refused with `header_mismatch` naming `species` and `primary_source_species_name`. A v1 row whose `outlier_flag` is `species_disagreement` or `both` lands in the batch report as `invalid_measurement`.
