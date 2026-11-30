@@ -712,9 +712,12 @@ async function runImport(
                 then (case when abs(${tx(column)}::numeric) < ${String(NUMBER_MAX_MAGNITUDE)}::numeric then ${tx(column)}::numeric end) end`;
       // R4 staging: every column the import reads, then one `extra_<n>` per
       // other column of a CSV file. A Parquet file is read through the used
-      // columns only, as CSV text.
+      // columns only, as CSV text. The file lands in `import_raw`; the derived
+      // columns are computed below in one pass into `import_staging`, never by
+      // UPDATEs: inside the import's one transaction every UPDATE of every row
+      // leaves a dead copy of it on disk until COMMIT (issue #462).
       await tx`
-        create temporary table import_staging (
+        create temporary table import_raw (
           row_no bigserial primary key,
           source_id text, species text,
           primary_reference text, secondary_reference text,
@@ -740,10 +743,10 @@ async function runImport(
         : fileColumns;
       const staged = copied.map(stagingColumn);
       for (const column of staged.filter((c) => c.startsWith('extra_'))) {
-        await tx`alter table import_staging add column ${tx(column)} text`;
+        await tx`alter table import_raw add column ${tx(column)} text`;
       }
       const writable = await tx`
-        copy import_staging (${tx(staged)})
+        copy import_raw (${tx(staged)})
         from stdin with (format csv, header true, encoding 'UTF8')`.writable();
       await pipelineWithIdleGuard(
         parquet
@@ -752,95 +755,94 @@ async function runImport(
         writable,
         input.copyIdleTimeoutMs ?? DEFAULT_COPY_IDLE_TIMEOUT_MS,
       );
-      const [{ total }] = (await tx`select count(*)::int as total from import_staging`) as [
+      const [{ total }] = (await tx`select count(*)::int as total from import_raw`) as [
         { total: number },
       ];
       // R4 --trees-only: the other rows are neither records nor rejects.
       const filtered = input.treesOnly
         ? (
-            await tx`delete from import_staging
+            await tx`delete from import_raw
               where lower(btrim(coalesce(is_tree_species, ''))) <> 'true'`
           ).count
         : 0;
 
-      // R5 normalised lookup columns (COPY turns unquoted empty fields into NULL; nullif covers '')
+      // R5 normalised lookup columns (COPY turns unquoted empty fields into NULL;
+      // nullif covers ''), then R6's number rule on the value and on each
+      // statistic column (null when not a number): one pass, no UPDATE.
       await tx`
-        alter table import_staging
-          add column record_code text, add column id_problem text,
-          add column already_imported boolean not null default false,
-          add column species_name text, add column name_source text,
-          add column genus_name text, add column family_name text, add column gbif_name text,
-          add column trait_key text, add column primary_key text, add column secondary_key text,
-          add column value text,
-          add column stat text, add column n_text text, add column unit_status text,
-          add column src_folder text, add column src_file text, add column tax_status text,
-          add column order_name text, add column gbif_genus_name text,
-          add column gbif_family_name text, add column source_order text,
-          add column unit_text text, add column summary_text text, add column behind_text text,
-          add column outlier_text text,
-          add column counts_text text, add column evidence_text text,
-          add column also_text text, add column phase_text text, add column tree_text text,
-          add column mean_text text, add column median_text text,
-          add column min_text text, add column max_text text,
-          add column sd_text text, add column se_text text,
-          add column value_num numeric, add column mean_num numeric, add column median_num numeric,
-          add column min_num numeric, add column max_num numeric,
-          add column sd_num numeric, add column se_num numeric, add column n_int integer,
-          add column behind_int integer,
-          add column bad_measurement boolean not null default false`;
-      await tx`
-        update import_staging set
-          record_code = nullif(trim(source_id), ''),
-          species_name = coalesce(
+        create temporary table import_staging on commit drop as
+        select d.*,
+            ${asNumber('value')} as value_num,
+            ${asNumber('mean_text')} as mean_num,
+            ${asNumber('median_text')} as median_num,
+            ${asNumber('min_text')} as min_num,
+            ${asNumber('max_text')} as max_num,
+            ${asNumber('sd_text')} as sd_num,
+            ${asNumber('se_text')} as se_num,
+            -- the cast sits inside the regex branch: PostgreSQL does not order AND.
+            case when n_text ~ '^[0-9]{1,10}$'
+                       then (case when n_text::bigint between 1 and 2147483647
+                                  then n_text::integer end) end as n_int,
+            case when behind_text ~ '^[0-9]{1,10}$'
+                            then (case when behind_text::bigint between 1 and 2147483647
+                                       then behind_text::integer end) end as behind_int,
+            null::text as id_problem,
+            false as already_imported,
+            false as bad_measurement
+        from (
+          select r.*,
+            nullif(trim(source_id), '') as record_code,
+            coalesce(
             nullif(trim(regexp_replace(species, '\\s+', ' ', 'g')), ''),
             nullif(trim(regexp_replace(wcvp_species, '\\s+', ' ', 'g')), ''),
             nullif(trim(regexp_replace(gbif_species, '\\s+', ' ', 'g')), ''),
             nullif(trim(regexp_replace(original_species_name, '\\s+', ' ', 'g')), ''),
-            nullif(trim(regexp_replace(secondary_source_species_name, '\\s+', ' ', 'g')), '')),
-          name_source = case
+            nullif(trim(regexp_replace(secondary_source_species_name, '\\s+', ' ', 'g')), '')) as species_name,
+            case
             when nullif(trim(regexp_replace(wcvp_species, '\\s+', ' ', 'g')), '') is not null
               then 'wcvp'
             when nullif(trim(regexp_replace(gbif_species, '\\s+', ' ', 'g')), '') is not null
               then 'gbif'
-            else 'original' end,
-          genus_name = nullif(trim(regexp_replace(wcvp_genus, '\\s+', ' ', 'g')), ''),
-          family_name = nullif(trim(regexp_replace(wcvp_family, '\\s+', ' ', 'g')), ''),
-          gbif_name = nullif(trim(regexp_replace(gbif_species, '\\s+', ' ', 'g')), ''),
-          trait_key = nullif(trim(final_standard_trait), ''),
-          primary_key = nullif(trim(primary_reference), ''),
-          secondary_key = nullif(trim(secondary_reference), ''),
-          value = regexp_replace(trim(coalesce(harmonised_value, '')), '\\s+', ' ', 'g'),
-          stat = ${collapsed('statistic')}, n_text = ${collapsed('sample_size')},
-          unit_status = ${collapsed('unit_harmonisation_status')},
-          src_folder = ${collapsed('source_folder')}, src_file = ${collapsed('file_name')},
-          tax_status = ${collapsed('wcvp_taxonomic_status')}, order_name = ${collapsed('gbif_order')},
-          gbif_genus_name = ${collapsed('gbif_genus')}, gbif_family_name = ${collapsed('gbif_family')},
-          source_order = ${collapsed('taxon_order')},
-          unit_text = ${collapsed('unit')}, summary_text = ${collapsed('summary_source')},
-          behind_text = ${collapsed('records_behind_row')},
-          outlier_text = ${collapsed('outlier_flag')},
-          counts_text = ${collapsed('counts_as_evidence')},
-          evidence_text = ${collapsed('evidence_id')},
-          also_text = ${collapsed('also_reported_by')},
-          phase_text = ${collapsed('dispersal_phase')},
-          tree_text = ${collapsed('tree_flag')},
-          mean_text = ${collapsed('mean')}, median_text = ${collapsed('median')},
-          min_text = ${collapsed('min')}, max_text = ${collapsed('max')},
-          sd_text = ${collapsed('sd')}, se_text = ${collapsed('se')}`;
-      // R6 number rule on the value and on each statistic column (null when not a number).
-      await tx`
-        update import_staging set
-          value_num = ${asNumber('value')}, mean_num = ${asNumber('mean_text')},
-          median_num = ${asNumber('median_text')}, min_num = ${asNumber('min_text')},
-          max_num = ${asNumber('max_text')}, sd_num = ${asNumber('sd_text')},
-          se_num = ${asNumber('se_text')},
-          -- the cast sits inside the regex branch: PostgreSQL does not order AND.
-          n_int = case when n_text ~ '^[0-9]{1,10}$'
-                       then (case when n_text::bigint between 1 and 2147483647
-                                  then n_text::integer end) end,
-          behind_int = case when behind_text ~ '^[0-9]{1,10}$'
-                            then (case when behind_text::bigint between 1 and 2147483647
-                                       then behind_text::integer end) end`;
+            else 'original' end as name_source,
+            nullif(trim(regexp_replace(wcvp_genus, '\\s+', ' ', 'g')), '') as genus_name,
+            nullif(trim(regexp_replace(wcvp_family, '\\s+', ' ', 'g')), '') as family_name,
+            nullif(trim(regexp_replace(gbif_species, '\\s+', ' ', 'g')), '') as gbif_name,
+            nullif(trim(final_standard_trait), '') as trait_key,
+            nullif(trim(primary_reference), '') as primary_key,
+            nullif(trim(secondary_reference), '') as secondary_key,
+            regexp_replace(trim(coalesce(harmonised_value, '')), '\\s+', ' ', 'g') as value,
+            ${collapsed('statistic')} as stat,
+            ${collapsed('sample_size')} as n_text,
+            ${collapsed('unit_harmonisation_status')} as unit_status,
+            ${collapsed('source_folder')} as src_folder,
+            ${collapsed('file_name')} as src_file,
+            ${collapsed('wcvp_taxonomic_status')} as tax_status,
+            ${collapsed('gbif_order')} as order_name,
+            ${collapsed('gbif_genus')} as gbif_genus_name,
+            ${collapsed('gbif_family')} as gbif_family_name,
+            ${collapsed('taxon_order')} as source_order,
+            ${collapsed('unit')} as unit_text,
+            ${collapsed('summary_source')} as summary_text,
+            ${collapsed('records_behind_row')} as behind_text,
+            ${collapsed('outlier_flag')} as outlier_text,
+            ${collapsed('counts_as_evidence')} as counts_text,
+            ${collapsed('evidence_id')} as evidence_text,
+            ${collapsed('also_reported_by')} as also_text,
+            ${collapsed('dispersal_phase')} as phase_text,
+            ${collapsed('tree_flag')} as tree_text,
+            ${collapsed('mean')} as mean_text,
+            ${collapsed('median')} as median_text,
+            ${collapsed('min')} as min_text,
+            ${collapsed('max')} as max_text,
+            ${collapsed('sd')} as sd_text,
+            ${collapsed('se')} as se_text
+          from import_raw r
+        ) d`;
+      await tx`alter table import_staging add primary key (row_no)`;
+      // A table created in this transaction is truncated in place, which frees
+      // its files now rather than at COMMIT; dropping it alone would not.
+      await tx`truncate import_raw`;
+      await tx`drop table import_raw`;
       // R7 invalid_measurement, on rows whose trait is known; the reject insert
       // ranks it after every other reason.
       await tx`
