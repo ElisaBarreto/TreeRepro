@@ -243,7 +243,7 @@ describe('RFC-64 R12 importRecords --replace', () => {
     await $`insert into trait_levels (trait_id, key) select id, 'zz_level' from traits where key = 'zz_gone'`;
     await $`update traits set value_type = 'categorical', unit = 'cm', description = 'OLD' where key = 'petal_length'`;
     await $`insert into trait_levels (trait_id, key) select id, 'zz_petal' from traits where key = 'petal_length'`;
-    await $`update trait_levels set sort_order = 99 where key = 'black' and trait_id = (select id from traits where key = 'flower_color')`;
+    await $`update trait_levels set sort_order = 99 where key = 'black_dark_purple' and trait_id = (select id from traits where key = 'flower_color')`;
     await $`update trait_levels set key = 'BLUE' where key = 'blue' and trait_id = (select id from traits where key = 'flower_color')`;
     await $`update traits set active = false where key = 'seed_mass'`;
   }
@@ -308,7 +308,7 @@ describe('RFC-64 R12 importRecords --replace', () => {
       .select({ key: traitLevels.key, sortOrder: traitLevels.sortOrder })
       .from(traitLevels)
       .where(eq(traitLevels.traitId, flowerColor?.id as string));
-    expect(colourLevels).toContainEqual({ key: 'black', sortOrder: 1 });
+    expect(colourLevels).toContainEqual({ key: 'black_dark_purple', sortOrder: 1 });
     expect(colourLevels.map((l) => l.key)).toContain('blue');
     expect(colourLevels.map((l) => l.key)).not.toContain('BLUE');
     const [seedMass] = await t.db.select().from(traits).where(eq(traits.key, 'seed_mass'));

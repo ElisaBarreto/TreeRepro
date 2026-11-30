@@ -1,117 +1,120 @@
 standard_trait,broad_category,value_type,standard_unit,description,harmonised_levels
-accepted_species_name,taxonomy,text,"",Final taxonomically harmonised species name from a taxonomic backbone such as WCVP or GBIF.,""
-gbif_family,taxonomy,text,"",Family name as the GBIF backbone accepts it. Given beside wcvp_family because the two backbones place some families differently and neither is silently preferred.,""
-gbif_genus,taxonomy,text,"",Genus name as the GBIF backbone accepts it.,""
-gbif_order,taxonomy,text,"","Plant order from the GBIF backbone, filled for 99.7% of matched names. This is the order to group or filter on.",""
-gbif_species,taxonomy,text,"",Species name as the GBIF backbone accepts it.,""
-gbif_taxonomic_status,taxonomy,text,"","How the source name met the GBIF backbone: the match status GBIF returned, such as accepted or synonym.",""
-gbif_usage_key,taxonomy,text,"","GBIF backbone usage key for the matched name, for linking out to GBIF.",""
-primary_source_species_name,taxonomy,text,"","Original species name reported by the primary source, when available.",""
-secondary_source_species_name,taxonomy,text,"","Species name or accepted/source-resolved name supplied by the downloaded secondary dataset, when available.",""
-taxon_family,taxonomy,text,"",Plant family name reported by the source or added during taxonomy matching.,""
-taxon_genus,taxonomy,text,"",Plant genus name reported by the source or added during taxonomy matching.,""
-taxon_order,taxonomy,text,"","Plant order name as the source reported it. Filled for about a third of records and the sources disagree with each other, so it is provenance only - group and filter on gbif_order instead.",""
-wcvp_family,taxonomy,text,"",Family name as WCVP accepts it.,""
-wcvp_genus,taxonomy,text,"",Genus name as WCVP accepts it.,""
-wcvp_species,taxonomy,text,"",Species name as WCVP (World Checklist of Vascular Plants) accepts it.,""
-wcvp_taxonomic_status,taxonomy,text,"","How the source name met WCVP: an exact match, a match to a synonym resolved to the accepted name, or a fuzzy match.",""
-primary_reference,reference,text,"","Primary reference, citation, DOI, or source-reference field reported in the dataset.",""
-secondary_reference,reference,text,"",Folder/source identifier for the downloaded dataset.,""
-file_name,record,text,"",File within the source folder that the record was read from.,""
-outlier_flag,record,text,"","Quality flag on a numeric value, which is kept, not removed: unit_factor (the value differs from the species' other values by almost exactly x10, x100, x1000 or x25.4, the signature of a unit or per-100/per-1000-seeds slip) and/or trait_extreme (outside the 0.1-99.9 percentile of all values of the trait). Empty when neither applies. Species summaries use medians, so a flagged value barely moves them.",""
-record_id,record,text,"","Identifier of this row, EB_1 .. EB_n, assigned once when the dataset is finished. One row, one id. It follows row order, so it is stable only while the dataset is not regenerated; record_id_crosswalk.csv.gz is what re-links ids to rows after a rebuild.",""
-sample_size,record,text,"","Number of individuals, observations or replicates behind the value, when the source states it. Needed to weight a mean and to convert a standard error to a standard deviation.",""
-source_folder,record,text,"","Folder holding the source dataset, as organised in this database.",""
-statistic,record,text,"","What the value is: a single or unspecified value, a mean, median, minimum, maximum, standard deviation (sd), standard error (se), or a sample size (n). A value marked sd or se is a dispersion, not a measurement.",""
-unit_harmonisation_status,record,text,"","Whether the number is in the trait's standard unit: converted_or_already_target (it is), unit_missing (the source stated no unit and the value is assumed to be in the standard unit), needs_unit_check (the unit could not be resolved, so the value is as the source gave it), not_applicable (the trait has no unit).",""
-diaspore_color,dispersal,categorical,"",Diaspore or dispersal-unit color name or categorical color class.,black;blue;brown;cream;dark_blue;dark_brown;dark_gray;dark_green;dark_orange;dark_pink;dark_purple;dark_red;dark_yellow;gray;green;light_blue;light_brown;light_gray;light_green;light_orange;light_pink;light_purple;light_red;light_yellow;multicolor;orange;pink;purple;red;straw;white;yellow
-diaspore_dry_mass,dispersal,quantitative,mg,Dry mass or dry weight of the diaspore or dispersal unit.,""
-diaspore_length,dispersal,quantitative,mm,Diaspore or dispersal-unit length.,""
-diaspore_thickness_height,dispersal,quantitative,mm,Diaspore or dispersal-unit thickness/height; spelling follows the reviewed TRY fine-trait audit label.,""
-diaspore_type,dispersal,categorical,"",Diaspore or dispersal-unit type.,cone;dispersal_unit;floret;fruit;fruit_part;infrutescence;seed;spore;vegetative_propagule;whole_plant
-diaspore_width,dispersal,quantitative,mm,Diaspore or dispersal-unit width.,""
-dispersal_mode,dispersal,categorical,"","Derived broad dispersal category for dispersal_mode records: biotic, abiotic, or autochorous.",abiotic;autochorous;biotic;unspecialized
-dispersal_distance,dispersal,quantitative,m,Continuous seed or fruit dispersal distance.,""
-dispersal_distance_class,dispersal,categorical,"",Categorical or ordinal class describing seed or fruit dispersal distance.,1;2;3;4;5;6;7
-dispersal_distance_max,dispersal,quantitative,m,"Maximum seed, fruit, or diaspore dispersal distance.",""
-dispersal_kernel,dispersal,quantitative,m,"Dispersal-kernel category, function, parameter, or summary descriptor.",""
-dispersal_mechanism,dispersal,categorical,"","Derived dispersal mechanism for dispersal_mode records, describing how the propagule is moved.",active_transport;ballistic;external_attachment;gravity;herpochory;ingestion;self;unspecialized;water;wind
-dispersal_vector,dispersal,categorical,"","Derived dispersal vector for dispersal_mode records, describing the dispersing agent when identifiable.",amphibian;animal_unspecified;ant;artiodactyla;bat;bird;crustacean;fish;gravity;insect;invertebrate;lizard;mammal_unspecified;nonflying_mammal;plant_self;primate;reptile;rodent;self;unspecialized;vertebrate_unspecified;water;wind
-pollination_mode,pollination,categorical,"","Broad pollination mode, scored as biotic or abiotic.",abiotic;biotic;self
-pollination_syndrome,pollination,categorical,"","Pollination syndrome, such as anemophily, entomophily, ornithophily, chiropterophily, hydrophily, autophily, or zoophily.",ambophily;anemophily;autophily;chiropterophily;entomophily;generalist;hydrophily;ornithophily;zoophily
-pollinator_group,pollination,categorical,"","Pollinator group, such as bee, bird, bat, fly, lepidoptera, beetle, ant, or wasp.",animal_unspecified;ant;bat;bee;beetle;bird;fly;generalist;homoptera;hummingbird;insect_unspecified;lepidoptera;lizard;mammal;rodent;self;slug;spider;thrips;vertebrate_unspecified;wasp;water;wind
-maturation_age,reproduction,quantitative,months,Maturation age,""
-maturation_diameter,reproduction,quantitative,m,"Trunk diameter (DBH) at reproductive maturity: the diameter at which a tree is mature and can produce seed (Journe et al. 2024: dmat, mean and its standard error; Muller-Landau et al. 2008: minimum diameter at reproductive onset). Renamed from maturation_size (DECISIONS.md section 77).",""
-self_compatibility,reproduction,categorical,"","Categorical self-compatibility state, such as self-compatible, self-incompatible, or mixed/partial.",mixed_or_partial;normally_cross;self_compatible;self_incompatible;selfing_often;selfing_rare;selfing_when_outcrossing_fails
-self_incompatibility_index,reproduction,quantitative,index,"Numeric self-compatibility, self-incompatibility, or autofertility index; paired category/context should indicate fruit set, seed set, total, or similar basis.",""
-sexual_system,reproduction,categorical,"","Plant sexual system, such as hermaphroditic, monoecious, dioecious, gynodioecious, androdioecious, or unisexual.",androdioecious;andromonoecious;cosexual;dioecious;gynodioecious;gynomonoecious;hermaphrodite or monoecious;hermaphroditic;monoecious;monoecious or dioecious;polygamodioecious;polygamous;unisexual;unisexual_flower
-fruit_dehiscence,fruit,categorical,"","Fruit dehiscence category, such as dehiscent or indehiscent.",dehiscent;indehiscent;mixed_or_variable
-fruit_development_time,fruit,quantitative,days,Time required for fruit development or maturation.,""
-fruit_diameter,fruit,quantitative,mm,Fruit diameter.,""
-fruit_dry_mass,fruit,quantitative,g,Fruit dry mass or dry weight.,""
-fruit_length,fruit,quantitative,mm,Fruit length.,""
-fruit_mass,fruit,quantitative,g,Fruit fresh mass or fruit mass when fresh/dry basis is unspecified.,""
-fruit_number,fruit,quantitative,count,"Fruit number or count; source context should indicate per plant, per infructescence, or other denominator.",""
-fruit_proportion_lipids,fruit,quantitative,proportion,Fruit lipid content expressed as a proportion or percentage.,""
-fruit_size,fruit,quantitative,mm,General fruit size measurement when the dimension is not more specifically identified.,""
-fruit_specific_energy_content,fruit,quantitative,kJ/g,Fruit energy content per unit mass.,""
-fruit_total_energy_content,fruit,quantitative,kJ,Total energetic content of a fruit.,""
-fruit_type,fruit,categorical,"","Fruit type, morphology, or dryness/fleshiness class.",achene;berry;capsule;caryopsis;drupe;follicle;legume;nut;plumed;pome;samara;schizocarp;silique;syconium;syncarp;utricle
-fruit_water_content,fruit,quantitative,percent,Fruit water content expressed as a proportion or percentage.,""
-fruit_width,fruit,quantitative,mm,Fruit width.,""
-fruiting_duration,fruit,quantitative,days,Duration of the fruiting period.,""
-fruiting_end,fruit,categorical,"","Month in which fruiting ends, as the month name: January to December. A source that writes the month as a number or an abbreviation is converted to the name (6 and Jun both become June).",April;August;December;February;January;July;June;March;May;November;October;September;variable
-fruiting_start,fruit,categorical,"","Month in which fruiting starts, as the month name: January to December. A source that writes the month as a number or an abbreviation is converted to the name (6 and Jun both become June).",April;August;December;February;January;July;June;March;May;November;October;September;variable
-fruit_color,fruit_color,categorical,"",Fruit color name or categorical fruit color class.,black;blue;brown;cream;dark_blue;dark_brown;dark_green;dark_orange;dark_pink;dark_purple;dark_red;dark_yellow;gray;green;light_blue;light_brown;light_green;light_orange;light_pink;light_purple;light_red;light_yellow;multicolor;orange;pink;purple;red;white;yellow
-fruit_color_RGB,fruit_color,quantitative,"",Fruit color RGB value as reported by the source.,""
-fruit_color_blue,fruit_color,quantitative,"",Fruit color blue-channel value.,""
-fruit_color_brightness,fruit_color,quantitative,"","Fruit color brightness, lightness, value, or luminance.",""
-fruit_conspicuousness,fruit_color,categorical,"",Whether the fruit is conspicuous or inconspicuous as stated by the source.,conspicuous;inconspicuous
-fruit_color_dominant_wavelength,fruit_color,quantitative,nm,"Dominant wavelength of the fruit's reflectance spectrum, in nanometres (about 300-780: near-UV to far red). Separate from fruit_color_hue because a wavelength and a hue step are not interconvertible; Sinnott-Armstrong et al. 2018 report it from spectra.",""
-fruit_color_green,fruit_color,quantitative,"",Fruit color green-channel value.,""
-fruit_color_hue,fruit_color,quantitative,"","Hue of the fruit colour on whatever scale the source used, which the record's unit states: munsell_hue_step for an ordinal step around the Munsell hue circle. A wavelength in nanometres is held by fruit_color_dominant_wavelength instead. The trait has no standard unit, so values on different scales must not be pooled.",""
-fruit_color_red,fruit_color,quantitative,"",Fruit color red-channel value.,""
-fruit_color_saturation,fruit_color,quantitative,"",Fruit color saturation or chroma-like quantitative value.,""
-diaspore_conspicuousness,fruit_color,categorical,"",Conspicuousness of the dispersal unit (fruit or seed) as stated by the source (TRY: fruit/seed conspicuous).,conspicuous;inconspicuous
-seed_color,seed,categorical,"",Seed color name or categorical seed color class.,black;blue;brown;cream;dark_blue;dark_brown;dark_gray;dark_green;dark_orange;dark_pink;dark_purple;dark_red;dark_yellow;gray;green;light_blue;light_brown;light_gray;light_green;light_orange;light_pink;light_purple;light_red;light_yellow;multicolor;orange;pink;purple;red;straw;white;yellow
-seed_diameter,seed,quantitative,mm,Seed diameter.,""
-seed_height,seed,quantitative,mm,Seed height or thickness.,""
-seed_length,seed,quantitative,mm,Seed length.,""
-seed_mass,seed,quantitative,mg,Seed fresh mass or seed mass when fresh/dry basis is unspecified.,""
-seed_mass_dry,seed,quantitative,mg,Seed dry mass or dry weight.,""
-seed_number,seed,quantitative,count,"Seed number or count; source context should indicate per fruit, per plant, or other denominator.",""
-seed_output,seed,quantitative,count,"Seed output or seed production expressed as seeds per individual plant; source context should indicate whether this is annual, total, typical range, or another basis.",""
-seed_width,seed,quantitative,mm,Seed width.,""
-corolla_area,flower,quantitative,mm2,Corolla area.,""
-corolla_length,flower,quantitative,mm,Corolla length.,""
-corolla_width,flower,quantitative,mm,Corolla width.,""
-floral_depth,flower,quantitative,mm,Floral depth or access depth measurement.,""
-floral_longevity,flower,quantitative,days,Duration of individual flower function or opening.,""
-floral_reward,flower,categorical,"","Floral reward category, such as nectar, pollen, oil, resin, or no reward.",brood_site;deceit;floral_tissue;fragrance;nectar;no_nectar;no_reward;oil;pollen;resin;reward_present
-floral_symmetry,flower,categorical,"",Floral symmetry category.,actinomorphic;asymmetric;bilateral;radial;zygomorphic
-flower_diameter,flower,quantitative,mm,Flower diameter.,""
-flower_number,flower,quantitative,count,"Flower number or count; source context should indicate per plant, per inflorescence, or other denominator.",""
-flower_shape,flower,categorical,"",Flower shape or floral morphology category.,bilabiate;bowl;brush;calyciform;campanulate;capitulum;coronate;cruciform;dish;funnelform;gibbose;gullet;lantern;ligulate;open;papilionaceous;rotate;salverform;trap;trumpet;tubular;urceolate
-flower_size,flower,quantitative,mm,General flower size measurement when the dimension is not more specifically identified.,""
-flowering_duration,flower,quantitative,days,Duration of the flowering period.,""
-flowering_end,flower,categorical,"","Month in which flowering ends, as the month name: January to December. A source that writes the month as a number or an abbreviation is converted to the name (6 and Jun both become June).",April;August;December;February;January;July;June;March;May;November;October;September;variable
-flowering_start,flower,categorical,"","Month in which flowering starts, as the month name: January to December. A source that writes the month as a number or an abbreviation is converted to the name (6 and Jun both become June).",April;August;December;February;January;July;June;March;May;November;October;September;variable
-inflorescence_type,flower,categorical,"",Inflorescence type or inflorescence architecture category.,determinate;indeterminate
-nectar_concentration,flower,quantitative,percent,Nectar sugar concentration.,""
-nectar_volume,flower,quantitative,uL,Nectar volume.,""
-petal_length,flower,quantitative,mm,Petal length.,""
-petal_width,flower,quantitative,mm,Petal width.,""
-tube_length,flower,quantitative,mm,Floral tube length.,""
-tube_width,flower,quantitative,mm,Floral tube width.,""
-flower_color,flower_color,categorical,"","Flower, corolla, or petal color name or categorical color class.",black;blue;brown;corolla_absent;cream;dark_blue;dark_brown;dark_gray;dark_green;dark_orange;dark_pink;dark_purple;dark_red;dark_yellow;gray;green;light_blue;light_brown;light_gray;light_green;light_orange;light_pink;light_purple;light_red;light_yellow;multicolor;orange;pink;purple;red;white;yellow
-flower_color_UV_reflectance,flower_color,quantitative,"",Flower ultraviolet reflectance value or score.,""
-flower_color_blue,flower_color,quantitative,"",Flower color blue-channel value.,""
-flower_conspicuousness,flower_color,categorical,"",Whether the flower is conspicuous or inconspicuous as stated by the source.,conspicuous;inconspicuous
-flower_color_green,flower_color,quantitative,"",Flower color green-channel value.,""
-flower_color_red,flower_color,quantitative,"",Flower color red-channel value.,""
-growth_form,plant_form,categorical,"","Plant habit or growth form, such as tree, shrub, herb, climber/liana, palm, epiphyte, graminoid, or succulent.",aquatic;climber_liana;epiphyte;fern;graminoid;herb;palm;parasite;shrub;subshrub;succulent;tree;woody
-annual_perennial,plant_form,categorical,"","Life span or life-cycle category, such as annual, biennial, perennial, or woody/herbaceous duration classes.",annual;biennial;perennial;short_lived_perennial;woody_perennial
-plant_height,plant_form,quantitative,m,Plant height.,""
-longevity,demography,quantitative,years,Plant longevity or maximum lifespan as a quantitative value.,""
-mycorrhizal,root,categorical,"",Mycorrhizal association or mycorrhizal type.,arbuscular;ectomycorrhizal;ericoid;facultatively_arbuscular;nonmycorrhizal;orchid
-fruit_fleshiness,fruit,categorical,,"Whether the fruit is dry or fleshy: as stated by the source, or given by the fruit type (capsule, legume, nut, achene, follicle, caryopsis, schizocarp, samara, silique, utricle, plumed: dry; berry, pome, syconium: fleshy).",dry;fleshy
+accepted_species_name,taxonomy,text,,Final taxonomically harmonised species name from a taxonomic backbone such as WCVP or GBIF.,
+gbif_family,taxonomy,text,,Family name as the GBIF backbone accepts it. Given beside wcvp_family because the two backbones place some families differently and neither is silently preferred.,
+gbif_genus,taxonomy,text,,Genus name as the GBIF backbone accepts it.,
+gbif_order,taxonomy,text,,"Plant order from the GBIF backbone, filled for 99.7% of matched names. This is the order to group or filter on.",
+gbif_species,taxonomy,text,,Species name as the GBIF backbone accepts it.,
+gbif_taxonomic_status,taxonomy,text,,"How the source name met the GBIF backbone: the match status GBIF returned, such as accepted or synonym.",
+gbif_usage_key,taxonomy,text,,"GBIF backbone usage key for the matched name, for linking out to GBIF.",
+primary_source_species_name,taxonomy,text,,"Original species name reported by the primary source, when available.",
+secondary_source_species_name,taxonomy,text,,"Species name or accepted/source-resolved name supplied by the downloaded secondary dataset, when available.",
+taxon_family,taxonomy,text,,Plant family name reported by the source or added during taxonomy matching.,
+taxon_genus,taxonomy,text,,Plant genus name reported by the source or added during taxonomy matching.,
+taxon_order,taxonomy,text,,"Plant order name as the source reported it. Filled for about a third of records and the sources disagree with each other, so it is provenance only - group and filter on gbif_order instead.",
+wcvp_family,taxonomy,text,,Family name as WCVP accepts it.,
+wcvp_genus,taxonomy,text,,Genus name as WCVP accepts it.,
+wcvp_species,taxonomy,text,,Species name as WCVP (World Checklist of Vascular Plants) accepts it.,
+wcvp_taxonomic_status,taxonomy,text,,"How the source name met WCVP: an exact match, a match to a synonym resolved to the accepted name, or a fuzzy match.",
+primary_reference,reference,text,,"Primary reference, citation, DOI, or source-reference field reported in the dataset.",
+secondary_reference,reference,text,,Folder/source identifier for the downloaded dataset.,
+file_name,record,text,,File within the source folder that the record was read from.,
+outlier_flag,record,text,,"Quality flag on a numeric value, which is kept, not removed: unit_factor (the value differs from the species' other values by almost exactly x10, x100, x1000 or x25.4, the signature of a unit or per-100/per-1000-seeds slip) and/or trait_extreme (outside the 0.1-99.9 percentile of all values of the trait). Empty when neither applies. Species summaries use medians, so a flagged value barely moves them.",
+record_id,record,text,,"Identifier of this row, EB_1 .. EB_n, assigned once when the dataset is finished. One row, one id. It follows row order, so it is stable only while the dataset is not regenerated; record_id_crosswalk.csv.gz is what re-links ids to rows after a rebuild.",
+sample_size,record,text,,"Number of individuals, observations or replicates behind the value, when the source states it. Needed to weight a mean and to convert a standard error to a standard deviation.",
+source_folder,record,text,,"Folder holding the source dataset, as organised in this database.",
+statistic,record,text,,"What the value is: a single or unspecified value, a mean, median, minimum, maximum, standard deviation (sd), standard error (se), or a sample size (n). A value marked sd or se is a dispersion, not a measurement.",
+unit_harmonisation_status,record,text,,"Whether the number is in the trait's standard unit: converted_or_already_target (it is), unit_missing (the source stated no unit and the value is assumed to be in the standard unit), needs_unit_check (the unit could not be resolved, so the value is as the source gave it), not_applicable (the trait has no unit).",
+diaspore_color,dispersal,categorical,,"Colour of the diaspore (the dispersed unit: fruit or seed), as basic colour classes. Levels: black, brown (incl. straw, beige), red, orange, yellow, white (incl. cream), green, blue, purple, gray.",black;blue;brown;gray;green;orange;purple;red;white;yellow
+diaspore_dry_mass,dispersal,quantitative,mg,"Dry mass of one diaspore (the dispersed unit), in mg.",
+diaspore_length,dispersal,quantitative,mm,"Length of the diaspore (the dispersed unit) along its longest axis, in mm.",
+diaspore_thickness_height,dispersal,quantitative,mm,"Thickness (height) of the diaspore: its third dimension after length and width, in mm.",
+diaspore_type,dispersal,categorical,,"The unit that is dispersed (the diaspore). Levels: seed; fruit; fruit_part; floret (grass florets); infrutescence (a whole fruit cluster); cone; spore; vegetative_propagule (bulbils, plant fragments); whole_plant (tumbleweeds); dispersal_unit (not specified).",cone;floret;fruit;fruit_part;infrutescence;seed;spore;vegetative_propagule;whole_plant
+diaspore_width,dispersal,quantitative,mm,"Width of the diaspore, perpendicular to its length, in mm.",
+dispersal_mode,dispersal,categorical,,"How seeds or fruits are dispersed, at the broadest level. Levels: biotic: by animals. abiotic: by wind or water. autochorous: by the plant itself (explosive or ballistic release, gravity). unspecialized: no dispersal adaptation stated.",abiotic;autochorous;biotic;unspecialized
+dispersal_distance,dispersal,quantitative,m,"Distance a seed or fruit is moved from the parent plant, in m (typical or mean, as the source states).",
+dispersal_distance_class,dispersal,categorical,,"Class of seed dispersal distance for European species, from Lososova et al. (2023, Global Ecology and Biogeography), who adapted Vittoz & Engler (2007). Classes are assigned from dispersal mode, diaspore morphology, life form, plant height, seed mass and habitat, not measured distances. Levels: 1: plants under 0.3 m without dispersal adaptations. 2: plants over 0.3 m without dispersal adaptations (local dispersal; the largest class). 3: ant-dispersed species and wind-dispersed forest herbs and dwarf shrubs. 4: less efficient wind-dispersed woody plants and tumbleweeds. 5: wind-dispersed herbs and shrubs of open habitats and wind-dispersed trees with hairy diaspores. 6: animal-dispersed species. 7: dispersed by humans (anthropochory) - not a further distance step: these species also have a class from 1 to 6.",1;2;3;4;5;6;7
+dispersal_distance_max,dispersal,quantitative,m,"Maximum distance a seed or fruit is moved from the parent plant, in m.",
+dispersal_kernel,dispersal,quantitative,m,"A parameter of the dispersal kernel (the curve of how many seeds land at each distance), in m, as the source reports it.",
+dispersal_mechanism,dispersal,categorical,,"How the propagule is moved by its vector. Levels: ingestion: eaten and seeds passed (endozoochory). external_attachment: carried on fur or feathers (epizoochory). active_transport: carried and cached or moved by animals (e.g. ants, rodents). wind; water; gravity; ballistic: thrown by the plant. herpochory: creeping by hygroscopic movements. self; unspecialized.",active_transport;ballistic;external_attachment;gravity;herpochory;ingestion;self;unspecialized;water;wind
+dispersal_vector,dispersal,categorical,,"The agent that moves the seeds or fruits, at the finest level the source gives. Levels: e.g. bird, bat, primate, rodent, artiodactyla (hoofed mammals), nonflying_mammal, lizard, fish, ant, insect; wind, water, gravity; self (the plant itself); _unspecified when the group is not named.",amphibian;animal_unspecified;ant;artiodactyla;bat;bird;crustacean;fish;gravity;insect;invertebrate;lizard;mammal_unspecified;nonflying_mammal;primate;reptile;rodent;self;unspecialized;vertebrate_unspecified;water;wind
+pollination_mode,pollination,categorical,,"Whether pollen is moved by animals or by abiotic means, or the flower pollinates itself. Levels: biotic: by animals. abiotic: by wind or water. self: self-pollination without a vector.",abiotic;biotic;self
+pollination_syndrome,pollination,categorical,,"The pollination syndrome: the suite of flower traits associated with a group of pollinators, as named by the source. Inferred from flower traits rather than observed visits. Levels: entomophily (insects), ornithophily (birds), chiropterophily (bats), zoophily (animals, group not specified), anemophily (wind), hydrophily (water), autophily (self-pollination), ambophily (both wind and insects), generalist.",anemophily;autophily;chiropterophily;entomophily;generalist;hydrophily;ornithophily;zoophily
+pollinator_group,pollination,categorical,,"The animal group (or abiotic vector) that pollinates or visits the flowers. Not an exaustive search. Levels: e.g. bee, fly, beetle, lepidoptera (butterflies and moths), wasp, thrips, bird, hummingbird, bat, rodent, lizard; wind and water for abiotic pollination; insect_unspecified, vertebrate_unspecified, animal_unspecified when the group is not named; generalist: many groups.",animal_unspecified;ant;bat;bee;beetle;bird;fly;generalist;homoptera;insect_unspecified;lepidoptera;lizard;mammal;rodent;self;slug;spider;thrips;vertebrate_unspecified;wasp;water;wind
+maturation_age,reproduction,quantitative,months,"Age at which a plant first reproduces, in months.",
+maturation_diameter,reproduction,quantitative,m,"Trunk diameter at breast height (DBH) at which a tree becomes reproductive, in m.",
+self_compatibility,reproduction,categorical,,"Whether a plant can set seed with its own pollen. Levels: self_compatible; self_incompatible; mixed_or_partial: partly self-compatible; normally_cross / selfing_rare / selfing_often / selfing_when_outcrossing_fails: how often selfing happens, as the source describes the breeding system.",mixed_or_partial;normally_cross;self_compatible;self_incompatible;selfing_often;selfing_rare;selfing_when_outcrossing_fails
+self_incompatibility_index,reproduction,quantitative,index,"A numeric index of self-(in)compatibility or autofertility, usually fruit or seed set after self-pollination relative to cross-pollination. The source defines the index (fruit set, seed set, or total); values on different bases should not be pooled. Preliminary data collection!",
+fruit_dehiscence,fruit,categorical,,"Whether the ripe fruit opens to release its seeds. Levels: dehiscent: opens (capsules, legumes, follicles). indehiscent: stays closed (berries, drupes, nuts, achenes). mixed_or_variable: both occur in the species.",dehiscent;indehiscent;mixed_or_variable
+fruit_development_time,fruit,quantitative,days,"Time from flowering (or fertilisation) to ripe fruit, in days.",
+fruit_diameter,fruit,quantitative,mm,"Diameter of a roughly round fruit, in mm.",
+fruit_dry_mass,fruit,quantitative,g,"Dry mass of a single fruit, in g.",
+fruit_length,fruit,quantitative,mm,"Length of the fruit along its longest axis, in mm.",
+fruit_mass,fruit,quantitative,g,"Fresh mass of a single fruit, in g; also used when the source does not say whether the mass is fresh or dry.",
+fruit_number,fruit,quantitative,count,Number of fruits per plant (individual).,
+fruit_proportion_lipids,fruit,quantitative,proportion,"Lipid (fat) content of the fruit pulp, as a proportion (0-1).",
+fruit_size,fruit,quantitative,mm,"A fruit size measurement in mm when the source does not say which dimension it measured. Prefer fruit_length, fruit_width or fruit_diameter when available.",
+fruit_specific_energy_content,fruit,quantitative,kJ/g,"Energy content per gram of fruit, in kJ/g.",
+fruit_total_energy_content,fruit,quantitative,kJ,"Total energy content of one fruit, in kJ.",
+fruit_type,fruit,categorical,,"Botanical type of the fruit. Levels: achene, caryopsis (grain), nut, samara (winged), utricle, schizocarp (splits into one-seeded parts): dry, one-seeded or splitting. capsule, follicle, legume (pod), silique: dry, opening. berry, drupe (stone fruit), pome (apple-like), syconium (fig), syncarp (multiple fruit): fleshy or compound. plumed: a fruit with a pappus or hairs for wind dispersal.",achene;berry;capsule;caryopsis;drupe;follicle;legume;nut;plumed;pome;samara;schizocarp;silique;syconium;syncarp;utricle
+fruit_water_content,fruit,quantitative,percent,"Water content of the fruit pulp or whole fruit, in percent.",
+fruit_width,fruit,quantitative,mm,"Width of the fruit, perpendicular to its length, in mm.",
+fruiting_duration,fruit,quantitative,days,"Length of the fruiting period of the plant or population, in days.",
+fruiting_end,fruit,categorical,,"Month in which the fruiting period ends, as the month name. Levels: January to December; variable: no fixed season.",April;August;December;February;January;July;June;March;May;November;October;September;variable
+fruiting_start,fruit,categorical,,"Month in which ripe fruits first appear, as the month name. Levels: January to December; variable: no fixed season.",April;August;December;February;January;July;June;March;May;November;October;September;variable
+fruit_color,fruit_color,categorical,,"Colour of the ripe fruit, as basic colour classes read from the source's own words. When the source describes ripening (“green to red”, “red when ripe”), only the ripe colour is kept. A fruit described with several colours has several classes. Levels: black_dark_purple: black and purple fruits together (light purple fruits are almost absent). red, orange, yellow, pink, white (incl. cream, ivory), green, blue, brown (incl. straw, beige), gray, multicolor.",black_dark_purple;blue;brown;gray;green;multicolor;orange;pink;red;white;yellow
+fruit_color_RGB,fruit_color,quantitative,,A single RGB colour value of the fruit as the source reported it.,
+fruit_color_blue,fruit_color,quantitative,,"Blue channel of the fruit colour, on the scale the source used (often 0-255 RGB).",
+fruit_color_brightness,fruit_color,quantitative,,"Brightness (lightness, value or luminance) of the fruit colour.",
+fruit_conspicuousness,fruit_color,categorical,,"Whether the fruit is conspicuous or inconspicuous, as stated by the source (not derived from colour; compare fruit_color_contrast). Levels: conspicuous; inconspicuous.",conspicuous;inconspicuous
+fruit_color_dominant_wavelength,fruit_color,quantitative,nm,"Dominant wavelength of the fruit's reflectance spectrum, in nm (about 300-780, near-UV to far red), as measured with a spectrometer.",
+fruit_color_green,fruit_color,quantitative,,"Green channel of the fruit colour, on the scale the source used (often 0-255 RGB).",
+fruit_color_hue,fruit_color,quantitative,,"Hue of the fruit colour on the scale the source used, which the record's unit states. ",
+fruit_color_red,fruit_color,quantitative,,"Red channel of the fruit colour, on the scale the source used (often 0-255 RGB).",
+fruit_color_saturation,fruit_color,quantitative,,Saturation (chroma) of the fruit colour: how vivid rather than grey it is.,
+diaspore_conspicuousness,fruit_color,categorical,,"Whether the diaspore is conspicuous or inconspicuous, as stated by the source (TRY: fruit/seed conspicuous). Levels: conspicuous; inconspicuous.",conspicuous;inconspicuous
+seed_color,seed,categorical,,"Colour of the seed (seed coat) Levels: black (incl. blue, rare in seeds), brown (incl. straw, beige), red (incl. pink, rare in seeds), orange, yellow, white (incl. cream), green, purple, gray.",black;brown;gray;green;orange;purple;red;white;yellow
+seed_diameter,seed,quantitative,mm,"Diameter of a roughly round seed, in mm.",
+seed_height,seed,quantitative,mm,"Height (thickness) of the seed: its third dimension after length and width, in mm.",
+seed_length,seed,quantitative,mm,"Length of the seed along its longest axis, in mm.",
+seed_mass,seed,quantitative,mg,"Mass of a single seed, in mg; fresh mass, or mass when the source does not say whether fresh or dry. Values that look like a per-100 or per-1,000-seed slip are kept and flagged (outlier_flag = unit_factor).",
+seed_mass_dry,seed,quantitative,mg,"Dry mass of a single seed, in mg. Values that look like a per-100 or per-1,000-seed slip are kept and flagged (outlier_flag = unit_factor).",
+seed_number,seed,quantitative,count,Number of seeds per fruit (or per flower). Seeds per plant are in seed_output.,
+seed_output,seed,quantitative,count,"Number of seeds produced by one plant. The sources do not state a time period (per year, season or lifetime). Ecological Flora of the British Isles (via TRY) gives classes (10-100, 100-1,000, 1,000-10,000, >10,000 seeds per plant); these are stored as min and max, not as one value.",
+seed_width,seed,quantitative,mm,"Width of the seed, perpendicular to its length, in mm.",
+corolla_area,flower,quantitative,mm2,Area of the corolla in mm²,
+corolla_length,flower,quantitative,mm,"Length of the corolla in mm, from its base to the tip of the petals (or lobes).",
+corolla_width,flower,quantitative,mm,"Width of the corolla in mm, measured across its widest part or opening.",
+floral_depth,flower,quantitative,mm,Depth of the flower in mm from the opening to the nectar or reward (the “access depth” a pollinator's tongue or bill must reach). Close to tube_length in tubular flowers.,
+floral_longevity,flower,quantitative,days,"How long a single flower stays open and functional, in days.",
+floral_reward,flower,categorical,,"What the flower offers its pollinators. Levels: nectar; pollen; oil; resin; fragrance (perfume collected by male euglossine bees); floral_tissue (edible floral parts); brood_site (the flower is a site for pollinator larvae, as in figs or yuccas); deceit (no reward: the flower imitates a rewarding one or a mate); no_reward; no_nectar (no nectar, other rewards not stated); reward_present (a reward, type not stated).",brood_site;deceit;floral_tissue;fragrance;nectar;no_nectar;no_reward;oil;pollen;resin
+floral_symmetry,flower,categorical,,"Symmetry of the flower seen from the front. Levels: actinomorphic: radial symmetry, several planes (star-like). zygomorphic: bilateral symmetry, one plane (left and right halves alike). asymmetric: no plane of symmetry.",actinomorphic;asymmetric;zygomorphic
+flower_diameter,flower,quantitative,mm,"Diameter of the open flower, across the corolla (or perianth) seen from the front, in mm.",
+flower_number,flower,quantitative,count,Number of flowers per plant (individual).,
+flower_shape,flower,categorical,,"Overall shape of the flower or corolla, as described by the source. Levels: e.g. tubular, campanulate (bell), funnelform, salverform, rotate (flat wheel), bilabiate (two-lipped), papilionaceous (pea-like), brush (prominent stamens), capitulum (flower head), urceolate (urn), dish/bowl (open, shallow).",bilabiate;bowl;brush;calyciform;campanulate;capitulum;coronate;cruciform;dish;funnelform;gibbose;gullet;lantern;ligulate;papilionaceous;rotate;salverform;trap;trumpet;tubular;urceolate
+flower_size,flower,quantitative,mm,"A flower size measurement in mm when the source does not say which dimension (length, width or diameter) it measured. Prefer flower_diameter, corolla_length or corolla_width when available.",
+flowering_duration,flower,quantitative,days,"Length of the flowering period of the plant or population, in days.",
+flowering_end,flower,categorical,,"Month in which flowering ends, as the month name. Levels: January to December; variable: no fixed season.",April;August;December;February;January;July;June;March;May;November;October;September;variable
+flowering_start,flower,categorical,,"Month in which flowering begins, as the month name. Levels: January to December; variable: no fixed season (e.g. flowers all year or irregularly).",April;August;December;February;January;July;June;March;May;November;October;September;variable
+inflorescence_type,flower,categorical,,"Branching pattern of the inflorescence. Levels: determinate: the main axis ends in a flower, which opens first (cymes). indeterminate: the main axis keeps growing and the lower or outer flowers open first (racemes, spikes, panicles).",determinate;indeterminate
+nectar_concentration,flower,quantitative,percent,"Sugar concentration of the nectar, in percent.",
+nectar_volume,flower,quantitative,uL,"Volume of nectar per flower, in µL (microlitres).",
+petal_length,flower,quantitative,mm,Length of a single petal in mm.,
+petal_width,flower,quantitative,mm,"Width of a single petal at its widest point, in mm.",
+tube_length,flower,quantitative,mm,"Length of the floral (corolla) tube in mm, from its base to the opening: the distance a pollinator must reach to get the nectar in tubular flowers.",
+tube_width,flower,quantitative,mm,Width of the opening of the floral (corolla) tube in mm.,
+flower_color,flower_color,categorical,,"Colour of the flower as seen by a human observer. Levels: pink, red, orange, yellow, white (incl. cream), green, blue, brown, gray, black_dark_purple (black or dark purple flowers), purple (purple, violet, lilac, blue-purple), multicolor (the source only says the flower has many colours), corolla_absent (no petals)",black_dark_purple;blue;brown;corolla_absent;gray;green;multicolor;orange;pink;purple;red;white;yellow
+flower_color_UV_reflectance,flower_color,quantitative,,"Ultraviolet reflectance of the flower, as a value or score on the scale the source used. UV patterns are visible to many pollinators (especially bees)",
+flower_color_blue,flower_color,quantitative,,"Blue channel of the flower colour, on the scale the source used (often 0-255 RGB).",
+flower_conspicuousness,flower_color,categorical,,"Whether the flower is conspicuous or inconspicuous, as stated by the source (not derived from colour or size). Levels: conspicuous; inconspicuous.",conspicuous;inconspicuous
+flower_color_green,flower_color,quantitative,,"Green channel of the flower colour, on the scale the source used (often 0-255 RGB).",
+flower_color_red,flower_color,quantitative,,"Red channel of the flower colour, on the scale the source used (often 0-255 RGB from images or spectra).",
+growth_form,plant_form,categorical,,"Growth form (habit) of the plant, as the source describes it. Levels: tree; shrub; subshrub (woody only at the base); herb; graminoid (grasses and sedges); climber_liana (vines and lianas); epiphyte; palm; succulent; aquatic; parasite; fern; woody (woody, form not stated).",aquatic;climber_liana;epiphyte;fern;graminoid;herb;palm;parasite;shrub;subshrub;succulent;tree;woody
+annual_perennial,plant_form,categorical,,Life span of the plant. Levels: annual: lives one year. biennial: two years. perennial: more than two years. short_lived_perennial: a few years. woody_perennial: long-lived woody plant.,annual;biennial;perennial;short_lived_perennial
+plant_height,plant_form,quantitative,m,"Height of the plant, in m: usually the maximum or typical adult height, as the source states.",
+longevity,demography,quantitative,years,"Life span of an individual plant, in years: usually the maximum, as the source states.",
+mycorrhizal,root,categorical,,Type of mycorrhizal association of the roots. Levels: arbuscular; ectomycorrhizal; ericoid; orchid; facultatively_arbuscular (with or without arbuscular fungi); nonmycorrhizal.,arbuscular;ectomycorrhizal;ericoid;facultatively_arbuscular;nonmycorrhizal;orchid
+fruit_fleshiness,fruit,categorical,,"Whether the ripe fruit is dry or fleshy: as stated by the source, or given by the fruit type (capsule, legume, nut, achene, follicle, caryopsis, schizocarp, samara, silique, utricle, plumed: dry; berry, pome, syconium: fleshy). Levels: dry; fleshy.",dry;fleshy
+flower_sexual_system,reproduction,categorical,,"Sex of the flowers: whether a species has bisexual flowers (with both stamens and carpels), unisexual flowers (male or female only), or both Levels: bisexual: hermaphrodite flowers. unisexual: male or female flowers (monoecious, dioecious, or “unisexual flowers”). Both states: plants with bisexual and unisexual flowers (andro- and gynomonoecious, andro- and gynodioecious, polygamous).",bisexual;unisexual
+whole_plant_sexual_system,reproduction,categorical,,"How male and female function is arranged among the flowers of a plant and among the plants of a species. Levels: hermaphroditic: all flowers bisexual. monoecious: separate male and female flowers on the same plant. dioecious: male and female flowers on separate plants. andromonoecious / gynomonoecious: bisexual flowers plus male / female flowers on the same plant. androdioecious / gynodioecious: plants with bisexual flowers plus male-only / female-only plants. polygamous / polygamodioecious: bisexual and unisexual flowers mixed on the same or different plants. cosexual: every plant has both functions (hermaphroditic or monoecious, not specified).",androdioecious;andromonoecious;cosexual;dioecious;gynodioecious;gynomonoecious;hermaphroditic;monoecious;polygamodioecious;polygamous
+whole_plant_sexual_system_simplified,reproduction,categorical,,"Simplified sexual system of the plant, from the same source records as whole_plant_sexual_system. Polygamous means the species has both bisexual and unisexual flowers, on the same plant or on different plants. Levels: hermaphroditic: all flowers bisexual. monoecious: separate male and female flowers on the same plant. dioecious: male and female flowers on separate plants. polygamous: bisexual and unisexual flowers in the same species (andromonoecious, gynomonoecious, androdioecious, gynodioecious, polygamodioecious, polygamous).",dioecious;hermaphroditic;monoecious;polygamous
+fruit_color_contrast,fruit_color,categorical,,"Expected contrast of the ripe fruit colour against the background foliage, following PalmTraits 1.0 (Kissling et al. 2019): a proxy for how visible the fruit is to colour-sighted dispersers such as birds. Derived from fruit_color. Levels: conspicuous: orange, red, yellow, pink. cryptic: black, purple, brown, green, blue, white, gray. A fruit with both kinds of colour has both states.",conspicuous;cryptic

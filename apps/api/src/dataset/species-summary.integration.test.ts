@@ -163,11 +163,23 @@ describe('RFC-77 species summaries', () => {
   it('R6, R7 states counted per reference, never per record or records_behind_row; shares, main state, majority (issue #345)', async () => {
     const sp = name('Summaria colorata');
     await load([
-      // S1 | SUMREF states black twice and brown once: one reference, once per state
-      c(sp, { source_folder: 'S1', harmonised_value: 'black;brown', records_behind_row: '6' }),
-      c(sp, { source_folder: 'S1', harmonised_value: 'black', original_value_clean: 'jet' }),
+      // S1 | SUMREF states black_dark_purple twice and brown once: one reference, once per state
+      c(sp, {
+        source_folder: 'S1',
+        harmonised_value: 'black_dark_purple;brown',
+        records_behind_row: '6',
+      }),
+      c(sp, {
+        source_folder: 'S1',
+        harmonised_value: 'black_dark_purple',
+        original_value_clean: 'jet',
+      }),
       // S1 | SUMREF-B: a second reference of the same source
-      c(sp, { source_folder: 'S1', primary_reference: 'SUMREF-B', harmonised_value: 'black' }),
+      c(sp, {
+        source_folder: 'S1',
+        primary_reference: 'SUMREF-B',
+        harmonised_value: 'black_dark_purple',
+      }),
       // S2 | SUMREF: the same citation in another source is another reference
       c(sp, { source_folder: 'S2', harmonised_value: 'red' }),
       // S3: a copy of S2's evidence (RFC-63 R17) never counts
@@ -187,9 +199,9 @@ describe('RFC-77 species summaries', () => {
       nReferencesSpeciesTrait: 4,
       nSourcesSpeciesTrait: 2,
       nLevels: 3,
-      mainState: 'black;red',
+      mainState: 'black_dark_purple;red',
     };
-    expect(by('black')).toMatchObject({
+    expect(by('black_dark_purple')).toMatchObject({
       ...totals,
       nReferences: 2,
       nSources: 1,
@@ -216,11 +228,11 @@ describe('RFC-77 species summaries', () => {
       expect.objectContaining({
         speciesName: sp,
         traitKey: 'flower_color',
-        mainState: 'black;red',
+        mainState: 'black_dark_purple;red',
         share: 0.5,
         majority: true,
-        states: 'black;red;brown',
-        allStates: 'black;red;brown',
+        states: 'black_dark_purple;red;brown',
+        allStates: 'black_dark_purple;red;brown',
         nReferences: 4,
         nStates: 3,
       }),
@@ -240,7 +252,7 @@ describe('RFC-77 species summaries', () => {
           harmonised_value: 'white',
         }),
       ),
-      c(minor, { source_folder: 'M10', harmonised_value: 'black' }),
+      c(minor, { source_folder: 'M10', harmonised_value: 'black_dark_purple' }),
     ]);
     const [a, b] = await ids(tie, minor);
     const states = speciesTraitStates(
@@ -256,7 +268,7 @@ describe('RFC-77 species summaries', () => {
       mainState: 'white',
       share: 0.9091,
       states: 'white',
-      allStates: 'white;black',
+      allStates: 'white;black_dark_purple',
       nStates: 2,
     });
   });
