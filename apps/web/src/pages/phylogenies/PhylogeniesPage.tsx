@@ -202,7 +202,7 @@ function ItemButtons({
     if (!target) return;
     event.preventDefault();
     onSelect(target);
-    document.getElementById(itemButtonId(target.key || 'coverage'))?.focus();
+    document.getElementById(itemButtonId(target.figure.key))?.focus();
   }
   return (
     <fieldset
@@ -213,7 +213,7 @@ function ItemButtons({
         <button
           key={item.figure.key}
           type="button"
-          id={itemButtonId(item.key || 'coverage')}
+          id={itemButtonId(item.figure.key)}
           aria-pressed={item === selected}
           className={TOGGLE_BUTTON}
           onClick={() => onSelect(item)}

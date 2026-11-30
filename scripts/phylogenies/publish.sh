@@ -36,7 +36,11 @@ for f in "$SRC"/shares_*_family.png "$SRC"/coverage_*_family.png; do
   sips -s format jpeg -s formatOptions 80 -Z 1600 "$f" --out "$WORK/display/$name.jpg" >/dev/null
   count=$((count + 1))
 done
-[ "$count" -gt 0 ] || { echo "no shares_*_family.png or coverage_*_family.png in $SRC" >&2; exit 1; }
+# The live directory is replaced whole, so a set missing either kind would
+# take the other off the platform.
+for kind in shares coverage; do
+  ls "$WORK/${kind}"_*_family.png >/dev/null 2>&1 || { echo "no ${kind}_*_family.png in $SRC" >&2; exit 1; }
+done
 # Files from a OneDrive folder arrive as 700; the API container must read them.
 chmod -R u=rwX,go=rX "$WORK"
 echo "== $count figures prepared"
