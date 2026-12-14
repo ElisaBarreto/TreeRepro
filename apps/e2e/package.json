@@ -8,9 +8,9 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@treerepro/config": "workspace:*",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "otpauth": "9.6.0",
     "typescript": "7.0.2"
   }
