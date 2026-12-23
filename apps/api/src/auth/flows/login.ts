@@ -12,11 +12,7 @@ import { hashRecoveryCode, verifyTotpCode } from '../totp.ts';
 import { findUserByEmail, findUserById } from '../users.ts';
 
 export type LoginFailureReason =
-  | 'unknown_email'
-  | 'wrong_password'
-  | 'not_active'
-  | 'suspended'
-  | 'rate_limited';
+  'unknown_email' | 'wrong_password' | 'not_active' | 'suspended' | 'rate_limited';
 
 export type LoginResult =
   | { status: 'ok'; user: UserRow; sessionRawId: string }

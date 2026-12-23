@@ -5,11 +5,7 @@ import { recordVisible } from './records.ts';
 
 /** How a continuous summary's value was reached (RFC-77 R5). @rfc RFC-77 R5 */
 export type SummaryBasis =
-  | 'median_of_source_medians'
-  | 'central_values'
-  | 'range_midpoint'
-  | 'single_bound'
-  | 'none';
+  'median_of_source_medians' | 'central_values' | 'range_midpoint' | 'single_bound' | 'none';
 
 /** One species × continuous trait (RFC-77 R5). @rfc RFC-77 R5 */
 export interface ContinuousSummary {
