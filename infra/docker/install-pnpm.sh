@@ -8,15 +8,15 @@
 # matches the sha512 the registry publishes for it (`dist.integrity`, as hex).
 # Bump: docs/gotchas/docker.md "Bumping pnpm".
 set -eu
-version=12.4.2
+version=12.29.0
 case "$(uname -m)" in
   x86_64)
     platform=linux-x64-musl
-    sha512=9337f31f6ff40567530012b5e188f96b5c6c7644c4414a7679710f35a91a0fd8ca2f4db996ade1c9a287233fe021968f0cc7bfd5b1452bf127e33b4595b049c7
+    sha512=cd4040c7d408b60957b91d5db3a05808d8bf2be8d8cc8b217ce51971af30adb6ab56ff65e9db1c93b6034d5e4bbbf239b251b9f8df37c28eedc628fd6b3cdd9d
     ;;
   aarch64)
     platform=linux-arm64-musl
-    sha512=2f0484b521034efe92e7560bb3762f4a43f2ba7fd099f3227355062025243d616ee81c8fe3745d32590abe65647c6840602a67c4ed39eefae6c89aad7d9acf08
+    sha512=40bc5341d22fe3c621103569aa38d63ced431ce6a5a3498729feb8cb1c05a48b5fd0cd68252f7e0dd1a3d8e281ea0eb964807d440b08995e2b3a5eba666fd5a9
     ;;
   *) echo "install-pnpm.sh: no pnpm build pinned for $(uname -m)" >&2; exit 1 ;;
 esac
